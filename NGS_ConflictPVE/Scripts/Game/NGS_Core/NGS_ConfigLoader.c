@@ -1,16 +1,15 @@
 // NGS_ConfigLoader.c
 // Loads preset, gameplay, and modpack JSON configs with safe fallback defaults.
-// Assumption: Config files live under $addon:Configs/... (or addon-relative Configs/...).
-// Adjust paths below if your JSON keys use different names.
+// Config files are loaded from addon resources using the addon's GUID-prefixed path.
 
-class NGS_GameplayConfigPaths
+class NGS_GameplayConfigPaths : Managed
 {
 	string fobLoop;
 	string cleanup;
 	string aiAndVehicles;
 }
 
-class NGS_PresetLimits
+class NGS_PresetLimits : Managed
 {
 	int maxActiveEnemyFobs = -1;
 	int maxPlayers = -1;
@@ -18,7 +17,7 @@ class NGS_PresetLimits
 	int maxActiveEnemyVehicles = -1;
 }
 
-class NGS_PresetConfig
+class NGS_PresetConfig : Managed
 {
 	int configVersion = -1;
 	string name;
@@ -27,7 +26,7 @@ class NGS_PresetConfig
 	ref NGS_PresetLimits limits = new NGS_PresetLimits();
 }
 
-class NGS_FobLoopConfig
+class NGS_FobLoopConfig : Managed
 {
 	int configVersion = -1;
 	int captureDefenseDurationSeconds = -1;
@@ -36,7 +35,7 @@ class NGS_FobLoopConfig
 	bool requireMapperPlacedSpawnSlots = true;
 }
 
-class NGS_CleanupConfig
+class NGS_CleanupConfig : Managed
 {
 	int configVersion = -1;
 	bool enabled = true;
@@ -48,7 +47,7 @@ class NGS_CleanupConfig
 	bool cleanupLooseItems = true;
 }
 
-class NGS_AiAndVehiclesConfig
+class NGS_AiAndVehiclesConfig : Managed
 {
 	int configVersion = -1;
 	int maxActiveEnemyAi = -1;
@@ -59,7 +58,7 @@ class NGS_AiAndVehiclesConfig
 	int spawnIntervalSeconds = -1;
 }
 
-class NGS_ModpackResources
+class NGS_ModpackResources : Managed
 {
 	ref array<string> friendlyMob;
 	ref array<string> friendlyFob;
@@ -71,7 +70,7 @@ class NGS_ModpackResources
 	ref array<string> friendlyAircraft;
 }
 
-class NGS_ModpackConfig
+class NGS_ModpackConfig : Managed
 {
 	int configVersion = -1;
 	string name;
@@ -151,7 +150,7 @@ class NGS_ConfigLoader
 		ref NGS_PresetConfig preset = new NGS_PresetConfig();
 		string resolvedPresetPath = ResolveConfigPath(presetPath);
 
-		if (!JsonLoadFile(resolvedPresetPath, preset))
+		if (!LoadJsonConfig(resolvedPresetPath, preset))
 		{
 			Warn("Could not load preset '" + resolvedPresetPath + "'. Using safe preset defaults.");
 			preset = new NGS_PresetConfig();
@@ -173,12 +172,21 @@ class NGS_ConfigLoader
 		return ADDON_ROOT + relativePath;
 	}
 
+	protected static bool LoadJsonConfig(string path, Managed config)
+	{
+		JsonLoadContext context = new JsonLoadContext();
+		if (!context.LoadFromFile(path))
+			return false;
+
+		return context.ReadValue("", config);
+	}
+
 	protected static void LoadFobLoop(string relativePath, NGS_ConfigBundle result)
 	{
 		string path = ResolveConfigPath(relativePath);
 		ref NGS_FobLoopConfig config = new NGS_FobLoopConfig();
 
-		if (!JsonLoadFile(path, config))
+		if (!LoadJsonConfig(path, config))
 		{
 			Warn("Could not load FOB loop config '" + path + "'. Using safe defaults.");
 			return;
@@ -216,7 +224,7 @@ class NGS_ConfigLoader
 		string path = ResolveConfigPath(relativePath);
 		ref NGS_CleanupConfig config = new NGS_CleanupConfig();
 
-		if (!JsonLoadFile(path, config))
+		if (!LoadJsonConfig(path, config))
 		{
 			Warn("Could not load cleanup config '" + path + "'. Using safe defaults.");
 			return;
@@ -254,7 +262,7 @@ class NGS_ConfigLoader
 		string path = ResolveConfigPath(relativePath);
 		ref NGS_AiAndVehiclesConfig config = new NGS_AiAndVehiclesConfig();
 
-		if (!JsonLoadFile(path, config))
+		if (!LoadJsonConfig(path, config))
 		{
 			Warn("Could not load AI and vehicles config '" + path + "'. Using safe defaults.");
 			return;
@@ -310,7 +318,7 @@ class NGS_ConfigLoader
 		string path = ResolveConfigPath(relativePath);
 		ref NGS_ModpackConfig config = new NGS_ModpackConfig();
 
-		if (!JsonLoadFile(path, config))
+		if (!LoadJsonConfig(path, config))
 		{
 			Warn("Could not load modpack '" + path + "'. Using empty vanilla resource lists.");
 			return;
