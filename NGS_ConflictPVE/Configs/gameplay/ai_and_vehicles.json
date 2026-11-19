@@ -1,0 +1,9 @@
+{
+  "configVersion": 1,
+  "maxActiveEnemyAi": 48,
+  "maxActiveEnemyVehicles": 8,
+  "maxActivePatrolHelicopters": 1,
+  "maxActiveSpecialistsPerFob": 4,
+  "spawnBatchSize": 4,
+  "spawnIntervalSeconds": 10
+}

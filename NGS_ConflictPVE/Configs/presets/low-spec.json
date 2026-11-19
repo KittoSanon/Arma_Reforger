@@ -1,0 +1,16 @@
+{
+  "configVersion": 1,
+  "name": "low-spec",
+  "gameplay": {
+    "fobLoop": "Configs/gameplay/fob_loop.json",
+    "cleanup": "Configs/gameplay/cleanup.json",
+    "aiAndVehicles": "Configs/gameplay/ai_and_vehicles.json"
+  },
+  "modpack": "Configs/modpacks/vanilla.json",
+  "limits": {
+    "maxActiveEnemyFobs": 1,
+    "maxPlayers": 32,
+    "maxActiveEnemyAi": 48,
+    "maxActiveEnemyVehicles": 8
+  }
+}

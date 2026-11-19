@@ -1,0 +1,7 @@
+{
+  "configVersion": 1,
+  "captureDefenseDurationSeconds": 600,
+  "nextFobDelaySeconds": 120,
+  "maxActiveEnemyFobs": 1,
+  "requireMapperPlacedSpawnSlots": true
+}

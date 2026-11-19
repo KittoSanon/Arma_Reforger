@@ -1,0 +1,15 @@
+# Enfusion Workbench and local editor state
+.vs/
+.workbench/
+*.user
+*.suo
+
+# Local runtime output
+Logs/
+Profiles/
+Cache/
+Temp/
+*.log
+*.tmp
+*.bak
+*.lock

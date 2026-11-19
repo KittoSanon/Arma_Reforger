@@ -1,0 +1,8 @@
+GameProject {
+ ID "NGSConflictPVE"
+ GUID "6AE6BE58951AB9B0"
+ TITLE "NGS_ConflictPVE"
+ Dependencies {
+  "58D0FB3206B6F859"
+ }
+}

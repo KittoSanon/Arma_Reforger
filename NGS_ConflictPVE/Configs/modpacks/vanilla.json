@@ -1,0 +1,14 @@
+{
+  "configVersion": 1,
+  "name": "vanilla",
+  "resources": {
+    "friendlyMob": [],
+    "friendlyFob": [],
+    "supplyPoints": [],
+    "enemyFob": [],
+    "enemyAi": [],
+    "enemyGroundVehicles": [],
+    "enemyAircraft": [],
+    "friendlyAircraft": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "configVersion": 1,
+  "enabled": true,
+  "intervalSeconds": 60,
+  "maxEntitiesPerPass": 32,
+  "minimumEntityAgeSeconds": 300,
+  "cleanupCorpses": true,
+  "cleanupWrecks": true,
+  "cleanupLooseItems": true
+}
