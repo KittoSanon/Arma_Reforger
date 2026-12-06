@@ -10,7 +10,10 @@
   "limits": {
     "maxActiveEnemyFobs": 1,
     "maxPlayers": 32,
-    "maxActiveEnemyAi": 48,
-    "maxActiveEnemyVehicles": 8
+    "maxActiveEnemyAi": 24,
+    "maxActiveEnemyVehicles": 4,
+    "maxActiveEnemyAircraft": 1,
+    "maxActiveFriendlyAircraft": 1,
+    "maxActivePatrolHelicopters": 1
   }
 }

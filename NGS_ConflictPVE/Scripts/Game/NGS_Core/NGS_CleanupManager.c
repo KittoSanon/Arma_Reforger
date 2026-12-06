@@ -2,7 +2,8 @@ enum NGS_CleanupCategory
 {
 	NGS_CLEANUP_CORPSE,
 	NGS_CLEANUP_WRECK,
-	NGS_CLEANUP_LOOSE_ITEM
+	NGS_CLEANUP_LOOSE_ITEM,
+	NGS_CLEANUP_MISSION_ENTITY
 }
 
 class NGS_CleanupCandidate : Managed
@@ -87,10 +88,13 @@ class NGS_CleanupManager
 
 	bool RegisterCandidate(IEntity entity, NGS_CleanupCategory category)
 	{
-		if (!NGS_GameApiAdapter.IsServer() || !m_bInitialized || !m_bEnabled)
+		if (!NGS_GameApiAdapter.IsServer() || !m_bInitialized)
 			return false;
 
 		// Callers must classify the entity as safe to remove before registering it.
+		if (!m_bEnabled && category != NGS_CLEANUP_MISSION_ENTITY)
+			return false;
+
 		if (!entity || !IsCategoryEnabled(category))
 			return false;
 
@@ -123,11 +127,17 @@ class NGS_CleanupManager
 
 	void Tick(float deltaSeconds)
 	{
-		if (!NGS_GameApiAdapter.IsServer() || !m_bInitialized || !m_bEnabled)
+		if (!NGS_GameApiAdapter.IsServer() || !m_bInitialized || (!m_bEnabled && m_aCandidates.Count() == 0))
 			return;
 
 		if (deltaSeconds <= 0)
 			return;
+
+		if (!m_bEnabled)
+		{
+			ProcessBatch();
+			return;
+		}
 
 		if (deltaSeconds > 5.0)
 			deltaSeconds = 5.0;
@@ -142,7 +152,40 @@ class NGS_CleanupManager
 
 	bool IsComplete()
 	{
-		return !m_bEnabled || m_aCandidates.Count() == 0;
+		return m_aCandidates.Count() == 0;
+	}
+
+	bool UnregisterCandidate(IEntity entity)
+	{
+		if (!NGS_GameApiAdapter.IsServer() || !entity)
+			return false;
+
+		for (int i = m_aCandidates.Count() - 1; i >= 0; i--)
+		{
+			NGS_CleanupCandidate candidate = m_aCandidates[i];
+			if (!candidate || candidate.entity != entity)
+				continue;
+
+			m_aCandidates.Remove(i);
+			if (i < m_iCandidateCursor)
+				m_iCandidateCursor--;
+
+			if (m_iCandidateCursor >= m_aCandidates.Count())
+				m_iCandidateCursor = 0;
+
+			return true;
+		}
+
+		return false;
+	}
+
+	bool DeleteCapturedFob(IEntity entity)
+	{
+		if (!NGS_GameApiAdapter.IsServer() || !entity)
+			return false;
+
+		RplComponent.DeleteRplEntity(entity, false);
+		return true;
 	}
 
 	int GetPendingCandidateCount()
@@ -179,7 +222,7 @@ class NGS_CleanupManager
 				continue;
 			}
 
-			if (now - candidate.registeredAtUnixTime < m_iMinimumEntityAgeSeconds)
+			if (candidate.category != NGS_CLEANUP_MISSION_ENTITY && now - candidate.registeredAtUnixTime < m_iMinimumEntityAgeSeconds)
 			{
 				m_iCandidateCursor++;
 				continue;
@@ -202,6 +245,8 @@ class NGS_CleanupManager
 				return m_bCleanupWrecks;
 			case NGS_CLEANUP_LOOSE_ITEM:
 				return m_bCleanupLooseItems;
+			case NGS_CLEANUP_MISSION_ENTITY:
+				return true;
 		}
 
 		return false;

@@ -7,6 +7,8 @@ class NGS_GameApiAdapter
 	protected static bool s_bWarnedMissingGameMode;
 	protected static bool s_bWarnedMissingEntity;
 	protected static bool s_bWarnedInvalidPrefab;
+	protected static bool s_bWarnedPrefabSpawnFailure;
+	protected static bool s_bWarnedInvalidAdminPlayerId;
 	protected static bool s_bWarnedPlayerCountOverLimit;
 	protected static bool s_bWarnedInvalidPlayerCount;
 	protected static bool s_bWarnedInvalidPlayerId;
@@ -66,6 +68,11 @@ class NGS_GameApiAdapter
 
 	static IEntity SpawnPrefabAt(string prefabResourceId, IEntity placementEntity)
 	{
+		return SpawnPrefabNear(prefabResourceId, placementEntity, 0);
+	}
+
+	static IEntity SpawnPrefabNear(string prefabResourceId, IEntity placementEntity, float radiusMeters)
+	{
 		if (!IsServer())
 			return null;
 
@@ -101,9 +108,23 @@ class NGS_GameApiAdapter
 		spawnParams.TransformMode = ETransformMode.WORLD;
 		placementEntity.GetTransform(spawnParams.Transform);
 
+		if (radiusMeters < 0)
+			radiusMeters = 0;
+		else if (radiusMeters > 500)
+			radiusMeters = 500;
+
+		if (radiusMeters > 0)
+		{
+			vector offset = Vector(Math.RandomFloat(-radiusMeters, radiusMeters), 0, Math.RandomFloat(-radiusMeters, radiusMeters));
+			spawnParams.Transform[3] = spawnParams.Transform[3] + offset;
+		}
+
 		IEntity spawnedEntity = game.SpawnEntityPrefab(prefabResource, world, spawnParams);
-		if (!spawnedEntity)
+		if (!spawnedEntity && !s_bWarnedPrefabSpawnFailure)
+		{
 			Warn("SpawnEntityPrefab failed for resource '" + prefabResourceId + "'.");
+			s_bWarnedPrefabSpawnFailure = true;
+		}
 
 		return spawnedEntity;
 	}
@@ -125,6 +146,27 @@ class NGS_GameApiAdapter
 		}
 
 		return null;
+	}
+
+	static bool IsPlayerAdmin(int playerId)
+	{
+		if (playerId < 0)
+		{
+			if (!s_bWarnedInvalidAdminPlayerId)
+			{
+				Warn("IsPlayerAdmin received an invalid player ID; denying admin access.");
+				s_bWarnedInvalidAdminPlayerId = true;
+			}
+
+			return false;
+		}
+
+		PlayerManager playerManager = GetPlayerManager();
+		if (!playerManager)
+			return false;
+
+		return playerManager.HasPlayerRole(playerId, EPlayerRole.ADMINISTRATOR)
+			|| playerManager.HasPlayerRole(playerId, EPlayerRole.SESSION_ADMINISTRATOR);
 	}
 
 	static BaseGameMode GetGameMode()

@@ -151,6 +151,22 @@ class NGS_FobStateMachine
 		return true;
 	}
 
+	bool NotifyActiveFobDestroyed()
+	{
+		if (!NGS_GameApiAdapter.IsServer())
+			return false;
+
+		if (m_eState != NGS_FOB_LOOP_ACTIVE || m_iCurrentSpawnSlotId < 0)
+		{
+			WarnInvalidTransition("Destruction notification ignored because no FOB is active.");
+			return false;
+		}
+
+		m_eState = NGS_FOB_LOOP_CLEANUP;
+		m_fStateTimeRemainingSeconds = 0;
+		return true;
+	}
+
 	void Tick(float deltaSeconds)
 	{
 		if (!NGS_GameApiAdapter.IsServer() || !m_bInitialized)

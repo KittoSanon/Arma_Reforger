@@ -8,6 +8,7 @@
     "enemyFob": [],
     "enemyAi": [],
     "enemyGroundVehicles": [],
+    "enemyPatrolHelicopters": [],
     "enemyAircraft": [],
     "friendlyAircraft": []
   }

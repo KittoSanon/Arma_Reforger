@@ -11,6 +11,9 @@
     "maxActiveEnemyFobs": 1,
     "maxPlayers": 128,
     "maxActiveEnemyAi": 96,
-    "maxActiveEnemyVehicles": 16
+    "maxActiveEnemyVehicles": 16,
+    "maxActiveEnemyAircraft": 4,
+    "maxActiveFriendlyAircraft": 4,
+    "maxActivePatrolHelicopters": 2
   }
 }

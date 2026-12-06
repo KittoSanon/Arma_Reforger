@@ -15,6 +15,9 @@ class NGS_PresetLimits : Managed
 	int maxPlayers = -1;
 	int maxActiveEnemyAi = -1;
 	int maxActiveEnemyVehicles = -1;
+	int maxActiveEnemyAircraft = -1;
+	int maxActiveFriendlyAircraft = -1;
+	int maxActivePatrolHelicopters = -1;
 }
 
 class NGS_PresetConfig : Managed
@@ -38,7 +41,7 @@ class NGS_FobLoopConfig : Managed
 class NGS_CleanupConfig : Managed
 {
 	int configVersion = -1;
-	bool enabled = true;
+	bool enabled;
 	int intervalSeconds = -1;
 	int maxEntitiesPerPass = -1;
 	int minimumEntityAgeSeconds = -1;
@@ -52,6 +55,8 @@ class NGS_AiAndVehiclesConfig : Managed
 	int configVersion = -1;
 	int maxActiveEnemyAi = -1;
 	int maxActiveEnemyVehicles = -1;
+	int maxActiveEnemyAircraft = -1;
+	int maxActiveFriendlyAircraft = -1;
 	int maxActivePatrolHelicopters = -1;
 	int maxActiveSpecialistsPerFob = -1;
 	int spawnBatchSize = -1;
@@ -66,6 +71,7 @@ class NGS_ModpackResources : Managed
 	ref array<string> enemyFob;
 	ref array<string> enemyAi;
 	ref array<string> enemyGroundVehicles;
+	ref array<string> enemyPatrolHelicopters;
 	ref array<string> enemyAircraft;
 	ref array<string> friendlyAircraft;
 }
@@ -98,6 +104,9 @@ class NGS_ConfigBundle
 		preset.limits.maxPlayers = 64;
 		preset.limits.maxActiveEnemyAi = 48;
 		preset.limits.maxActiveEnemyVehicles = 8;
+		preset.limits.maxActiveEnemyAircraft = 2;
+		preset.limits.maxActiveFriendlyAircraft = 2;
+		preset.limits.maxActivePatrolHelicopters = 1;
 
 		fobLoop = new NGS_FobLoopConfig();
 		fobLoop.configVersion = 1;
@@ -107,15 +116,18 @@ class NGS_ConfigBundle
 
 		cleanup = new NGS_CleanupConfig();
 		cleanup.configVersion = 1;
+		cleanup.enabled = false;
 		cleanup.intervalSeconds = 60;
 		cleanup.maxEntitiesPerPass = 32;
 		cleanup.minimumEntityAgeSeconds = 300;
 
 		aiAndVehicles = new NGS_AiAndVehiclesConfig();
 		aiAndVehicles.configVersion = 1;
-		aiAndVehicles.maxActiveEnemyAi = 48;
-		aiAndVehicles.maxActiveEnemyVehicles = 8;
-		aiAndVehicles.maxActivePatrolHelicopters = 1;
+		aiAndVehicles.maxActiveEnemyAi = 128;
+		aiAndVehicles.maxActiveEnemyVehicles = 32;
+		aiAndVehicles.maxActiveEnemyAircraft = 8;
+		aiAndVehicles.maxActiveFriendlyAircraft = 8;
+		aiAndVehicles.maxActivePatrolHelicopters = 4;
 		aiAndVehicles.maxActiveSpecialistsPerFob = 4;
 		aiAndVehicles.spawnBatchSize = 4;
 		aiAndVehicles.spawnIntervalSeconds = 10;
@@ -129,6 +141,7 @@ class NGS_ConfigBundle
 		modpack.resources.enemyFob = new array<string>();
 		modpack.resources.enemyAi = new array<string>();
 		modpack.resources.enemyGroundVehicles = new array<string>();
+		modpack.resources.enemyPatrolHelicopters = new array<string>();
 		modpack.resources.enemyAircraft = new array<string>();
 		modpack.resources.friendlyAircraft = new array<string>();
 	}
@@ -286,6 +299,18 @@ class NGS_ConfigLoader
 			config.maxActiveEnemyVehicles = 8;
 		}
 
+		if (config.maxActiveEnemyAircraft < 0 || config.maxActiveEnemyAircraft > 8)
+		{
+			Warn("Invalid maxActiveEnemyAircraft in '" + path + "'. Using 2.");
+			config.maxActiveEnemyAircraft = 2;
+		}
+
+		if (config.maxActiveFriendlyAircraft < 0 || config.maxActiveFriendlyAircraft > 8)
+		{
+			Warn("Invalid maxActiveFriendlyAircraft in '" + path + "'. Using 2.");
+			config.maxActiveFriendlyAircraft = 2;
+		}
+
 		if (config.maxActivePatrolHelicopters < 0 || config.maxActivePatrolHelicopters > 4)
 		{
 			Warn("Invalid maxActivePatrolHelicopters in '" + path + "'. Using 1.");
@@ -371,6 +396,11 @@ class NGS_ConfigLoader
 		{
 			Warn("Modpack is missing enemyGroundVehicles. Using an empty resource list.");
 			config.resources.enemyGroundVehicles = new array<string>();
+		}
+		if (!config.resources.enemyPatrolHelicopters)
+		{
+			Warn("Modpack is missing enemyPatrolHelicopters. Using an empty resource list.");
+			config.resources.enemyPatrolHelicopters = new array<string>();
 		}
 		if (!config.resources.enemyAircraft)
 		{
@@ -458,6 +488,24 @@ class NGS_ConfigLoader
 		{
 			Warn("Invalid preset maxActiveEnemyVehicles. Using 8.");
 			preset.limits.maxActiveEnemyVehicles = 8;
+		}
+
+		if (preset.limits.maxActiveEnemyAircraft < 0 || preset.limits.maxActiveEnemyAircraft > 8)
+		{
+			Warn("Invalid preset maxActiveEnemyAircraft. Using 2.");
+			preset.limits.maxActiveEnemyAircraft = 2;
+		}
+
+		if (preset.limits.maxActiveFriendlyAircraft < 0 || preset.limits.maxActiveFriendlyAircraft > 8)
+		{
+			Warn("Invalid preset maxActiveFriendlyAircraft. Using 2.");
+			preset.limits.maxActiveFriendlyAircraft = 2;
+		}
+
+		if (preset.limits.maxActivePatrolHelicopters < 0 || preset.limits.maxActivePatrolHelicopters > 4)
+		{
+			Warn("Invalid preset maxActivePatrolHelicopters. Using 1.");
+			preset.limits.maxActivePatrolHelicopters = 1;
 		}
 	}
 

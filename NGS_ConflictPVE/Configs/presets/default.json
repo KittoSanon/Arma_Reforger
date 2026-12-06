@@ -9,6 +9,11 @@
   "modpack": "Configs/modpacks/vanilla.json",
   "limits": {
     "maxActiveEnemyFobs": 1,
-    "maxPlayers": 64
+    "maxPlayers": 64,
+    "maxActiveEnemyAi": 48,
+    "maxActiveEnemyVehicles": 8,
+    "maxActiveEnemyAircraft": 2,
+    "maxActiveFriendlyAircraft": 2,
+    "maxActivePatrolHelicopters": 1
   }
 }
