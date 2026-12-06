@@ -1,164 +1,338 @@
 # NGS Conflict PVE
 
-NGS Conflict PVE is an Enfusion addon scaffold for a server-authoritative PVE mode. Its scripts provide the FOB objective loop, capped entity spawning, cleanup, base registration, supply support, and restricted building zones. Map entities, prefab resources, AI routes, and server settings still need to be configured in Enfusion Workbench.
+คู่มือสำหรับนำสคริปต์ NGS ไปตั้งค่าใน Arma Reforger Tools โดยเริ่มจากพื้นฐาน อ่านเรียงทีละขั้น และตรวจสอบผลของแต่ละขั้นก่อนทำขั้นถัดไป
 
-## Start here: setting up the mode in Workbench
+## สถานะปัจจุบัน: ยังไม่ใช่ภารกิจที่เล่นได้ทันที
 
-This is a **setup guide**, not a finished playable mission. Script validation previously passed in Workbench, but spawning, capturing, building restrictions, supply actions, and server performance have not yet been verified in a running mission.
+- **ทำแล้ว:** ไฟล์สคริปต์และไฟล์ตั้งค่าเริ่มต้นอยู่ในโปรเจกต์ การตรวจ **Validate Scripts** ครั้งก่อนผ่านโดยมี `Errors(0)`.
+- **ยังต้องทำ:** เลือกหรือสร้างแผนที่ ตั้งค่า GameMode สร้าง prefab วางจุดต่าง ๆ และใส่ resource ID จริง
+- **ยังต้องทดสอบในเกม:** การเกิดและยึด FOB, AI, จุดเสบียง, การห้ามสร้าง, การลบซาก, mod และประสิทธิภาพเซิร์ฟเวอร์
+- **สำคัญ:** มีสคริปต์อยู่ในโฟลเดอร์ไม่ได้แปลว่า Workbench สร้างฐาน วางจุด หรือเชื่อมระบบเข้ากับแผนที่ให้แล้ว
 
-The paths below are relative to the repository folder `Arma_Reforger`. For example, the addon project is `Arma_Reforger\NGS_ConflictPVE\addon.gproj`. The actual README is `Arma_Reforger\README.md`.
+> **ขอบเขตคู่มือนี้:** ชื่อสคริปต์และค่าตั้งด้านล่างอ้างอิงจากไฟล์ในโปรเจกต์ แต่ขั้นตอนคลิกบางส่วนใน World Editor โดยเฉพาะการสร้าง/ผูก GameMode prefab และการเพิ่ม component ยังไม่ได้ตรวจทีละหน้าจอใน Workbench เวอร์ชันของคุณ จึงไม่ระบุชื่อปุ่มที่ยังไม่แน่ใจ หากหาไม่พบให้หยุดและตรวจหน้าจอก่อน ไม่จำเป็นต้องเดาหรือแก้ไฟล์เกมหลัก
 
-**Useful words:**
-- **World**: the map you edit in World Editor.
-- **Prefab**: a reusable object template, such as a vehicle or base.
-- **Component**: a piece of behavior added to an entity or prefab in Workbench.
-- **Resource ID**: the full Workbench reference to a resource, including its GUID and path. Copy the real reference from Workbench; do not make up a GUID.
-- **GameMode**: the entity that coordinates the mission.
+## คำศัพท์ที่ต้องรู้ก่อน
 
-Workbench labels and prefab setup can change with game updates. The component names below are from this project's scripts; the exact editor buttons and the GameMode integration for your world still need to be confirmed in your installed Workbench version.
+| คำ | ความหมายแบบง่าย |
+|---|---|
+| **Addon** | โปรเจกต์ NGS ที่รวมสคริปต์และทรัพยากรของเรา |
+| **Workbench** | โปรแกรมใน Arma Reforger Tools ที่ใช้สร้างและแก้ไข addon |
+| **Script Editor** | ส่วนของ Workbench ที่ตรวจและแก้สคริปต์ |
+| **World Editor** | ส่วนของ Workbench ที่ใช้จัดวางสิ่งต่าง ๆ บนแผนที่ |
+| **World / แผนที่** | พื้นที่ที่ผู้เล่นเข้าไปเล่น |
+| **Entity** | วัตถุหนึ่งชิ้นใน world เช่น ตัวแทนตำแหน่งหรือฐาน |
+| **Prefab** | แบบต้นฉบับของวัตถุที่นำไปวางหรือให้สคริปต์สร้างได้ |
+| **Component** | ส่วนที่เพิ่มความสามารถให้ entity หรือ prefab เช่น บอกว่าเป็นจุดสุ่ม FOB |
+| **GameMode** | ตัวควบคุมหลักของภารกิจ ในโปรเจกต์นี้ชื่อ `NGS_ConflictGameMode` |
+| **Resource ID** | ชื่ออ้างอิงทรัพยากรแบบเต็ม รวม GUID และตำแหน่งไฟล์ ต้องใช้ค่าจริงจาก Workbench |
+| **Preset** | ชุดไฟล์ตั้งค่าที่เลือก เช่น แบบเริ่มต้น หรือแบบผู้เล่น 128 คน |
+| **Log** | ข้อความบันทึกของโปรแกรมหรือเซิร์ฟเวอร์ ใช้ดูคำเตือนและข้อผิดพลาด |
 
-### 1. Open and validate the addon
+## ไฟล์อยู่ที่ไหน
 
-1. Open Arma Reforger Tools and load `Arma_Reforger\NGS_ConflictPVE\addon.gproj` in Workbench.
-2. Open **Script Editor** and select **Build > Validate Scripts**.
-3. Check the **Errors** and **Output** panels. Validation succeeded when the Game scripts report success and there are no script errors.
+โฟลเดอร์หลักของคุณคือ `Arma_Reforger`:
 
-**Check:** This only checks compilation. It does not create a mission or prove that gameplay works.
+```text
+Arma_Reforger\
+├── README.md                         คู่มือนี้
+└── NGS_ConflictPVE\
+    ├── addon.gproj                   ไฟล์เปิดโปรเจกต์ใน Workbench
+    ├── Configs\                      ไฟล์ตั้งค่า JSON
+    ├── Prefabs\                      ที่เก็บ prefab ของ addon
+    ├── Scripts\Game\                 สคริปต์ของ NGS
+    └── Tools\build-ngs-pve.ps1        เครื่องมือตรวจ JSON
+```
 
-### 2. Prepare a world and GameMode
+`Prefabs\Zones` และ `Prefabs\Spawners` ยังมีเพียง `.gitkeep` เพื่อรักษาโฟลเดอร์ใน Git **ยังไม่มี prefab ฐานหรือจุดเกิดสำเร็จรูป**
 
-1. Open or create the world you intend to use in **World Editor**. Save your changes in the NGS addon rather than modifying a base-game asset.
-2. Configure the world's game mode to use `NGS_ConflictGameMode`. It is a scripted GameMode class, not a component to add to every object.
-3. Find its preset path attribute. Use `Configs/presets/default.json` initially. To try the larger preset later, use `Configs/presets/pop-128.json`.
+## ลำดับการทำงาน
 
-**Important:** The exact steps to create or assign a GameMode prefab to this world have not been verified. Do not assume a base-game Conflict GameMode automatically runs `NGS_ConflictGameMode`. If you cannot select this class or find its preset attribute, stop here and check the GameMode prefab and world configuration in Workbench.
+1. เปิด addon และตรวจสคริปต์
+2. เลือก world และเชื่อม `NGS_ConflictGameMode`
+3. สร้าง MOB/FOB ฝ่ายเราและจุดห้ามสร้าง
+4. วางจุดที่อนุญาตให้สุ่ม FOB ศัตรู
+5. สร้าง prefab FOB ศัตรูและใส่ resource ID
+6. เพิ่ม AI ยานพาหนะ เครื่องบิน และจุดเสบียง
+7. ตั้งค่าลบซากและทดสอบในเซิร์ฟเวอร์
 
-**Check:** After starting a test mission, check the server log for `[NGS][WARN]` messages about a missing GameMode or configuration. The preset's `maxPlayers` value does **not** configure the server player limit.
+### ขั้นที่ 1: เปิดโปรเจกต์และตรวจสคริปต์
 
-### 3. Place friendly MOB and FOB bases
+**ทำใน:** Arma Reforger Tools → Workbench → Script Editor
 
-1. In World Editor, place or build your friendly bases. For the MOB, include the physical airfield you want. For a FOB, include a helipad, supply depot, and field hospital.
-2. Add `NGS_FriendlyBaseComponent` to an appropriate base entity or an addon-owned prefab, then place that entity in the world.
-3. Set **Friendly base role** to `NGS_BASE_MOB` or `NGS_BASE_FOB`. Set the airfield, helipad, supply depot, and field hospital checkboxes to match the facilities you actually placed.
+1. เปิด Arma Reforger Tools
+2. เปิด addon จากไฟล์ `Arma_Reforger\NGS_ConflictPVE\addon.gproj`
+3. เปิด **Script Editor**
+4. เลือกเมนู **Build > Validate Scripts**
+5. ดูแถบ **Output** และ **Errors** ด้านล่าง
 
-**Check:** These checkboxes register information; they do not create buildings or make services work. The server log warns if a MOB is not marked as having an airfield or a FOB is missing facility flags. Test the actual facilities separately.
+**ผ่านเมื่อ:** Output แสดง `Succeeded: Game` และ Errors แสดง `Errors(0)`.
 
-### 4. Place enemy FOB slots and prepare an objective prefab
+**ถ้าไม่ผ่าน:** อ่านข้อความใน Errors หรือถ่ายภาพส่งมา ไม่ต้องลบไฟล์สคริปต์หรือเปลี่ยนนามสกุลเอง ไฟล์สคริปต์ Enforce ใช้ `.c` ตามปกติ
 
-1. Place an entity at each allowed enemy FOB location. Add `NGS_FOBSpawnPointComponent` to each slot entity or its prefab. These are candidate positions; they are not the FOB itself.
-2. Prepare an enemy FOB prefab in your addon. Add `NGS_EnemyFobObjectiveComponent`, a compatible `SCR_DamageManagerComponent`, and a faction affiliation with an initial enemy faction.
-3. Configure the prefab and capture mechanics so the faction affiliation actually changes on capture. The component polls the affiliation once per second; a change away from its initial faction reports capture, while the destroyed damage state reports destruction. The capture mechanism and prefab wiring still need in-game verification.
-4. Copy the prefab's full resource ID from Workbench. Open `Arma_Reforger\NGS_ConflictPVE\Configs\modpacks\vanilla.json` and put it in the `enemyFob` array. Keep the quotes and valid JSON syntax. For example, the shape is `"enemyFob": ["<full-resource-ID-from-Workbench>"]`; replace the placeholder with your actual ID.
-5. Save the world, prefab, and JSON. Start a test mission with the NGS GameMode and inspect the server log.
+**ข้อควรรู้:** การตรวจนี้ตรวจว่าสคริปต์คอมไพล์ได้เท่านั้น ยังไม่ได้ตรวจว่าภารกิจเล่นได้จริง
 
-**Check:** With at least one registered slot and a valid prefab ID, the intended behavior is one enemy FOB at a time. If none appears, look for `[NGS][WARN]` messages about the slot, configuration, or prefab. Empty `enemyFob` lists cannot spawn an FOB.
+### ขั้นที่ 2: เตรียมภารกิจบนแผนที่เดิมของเกม
 
-### 5. Add AI, vehicles, aircraft, and supply points
+**เป้าหมายของขั้นนี้:** ใช้ภูมิประเทศที่มีอยู่แล้ว แล้วสร้างงานของ NGS บนแผนที่นั้น ไม่ใช่สร้างเกาะหรือภูมิประเทศใหม่ตั้งแต่ศูนย์ แผนที่ที่ใช้จริงยังไม่ได้เลือก ตัวอย่างในคู่มือนี้จึงไม่ระบุชื่อแผนที่หรือ resource ID สมมติ
 
-1. In `Arma_Reforger\NGS_ConflictPVE\Configs\modpacks\vanilla.json`, add real resource IDs to the relevant arrays: `enemyAi`, `enemyGroundVehicles`, `enemyPatrolHelicopters`, `enemyAircraft`, and `friendlyAircraft`.
-2. Configure the AI and vehicle prefabs with suitable behavior and routes. The scripts spawn and cap entities; they do not automatically create patrol waypoints or guarantee vehicle crews.
-3. Place supply station prefabs in the world. Configure `NGS_SupplyPointComponent` with the matching native resupply actions and presentation. This component inherits native **magazine resupply** behavior; other supply services are not automatically provided.
-4. For external mods, add their addon dependencies as required by Workbench and the server, and use resource IDs available to both. Compatibility is not guaranteed until tested.
+#### 2.1 แยกให้ชัดก่อนว่าเราต้องมีอะไร
 
-**Check:** Run the mission and test each configured prefab and supply action. The `friendlyMob`, `friendlyFob`, and `supplyPoints` JSON lists are currently configuration fields only: filling them does not automatically place those objects in the world.
+| สิ่งที่ต้องมี | ใช้ทำอะไร | มีในโปรเจกต์ตอนนี้หรือไม่ |
+|---|---|---|
+| world หรือแผนที่ต้นทาง | เป็นพื้นที่ ภูมิประเทศ ถนน และสถานที่สำหรับเล่น | เป็นของเกม ต้องเลือกก่อน |
+| งาน world/scene สำหรับภารกิจ NGS | เก็บสิ่งที่เราวาง เช่น ฐานและจุดเกิด โดยไม่แก้ต้นฉบับเกม | ยังไม่ได้สร้างใน addon |
+| GameMode ของ NGS | ควบคุมการโหลดค่าและวงจร FOB | มีคลาส `NGS_ConflictGameMode` แล้ว แต่ยังไม่ได้ยืนยันการผูกกับ world |
+| scenario หรือการตั้งค่าที่ใช้เปิดภารกิจ | ทำให้เลือกและเริ่มภารกิจด้วย world และ GameMode ที่ถูกต้อง | ยังไม่ได้สร้างหรือทดสอบ |
+| prefab และ resource ID | ให้ world และสคริปต์รู้ว่าจะวางหรือสร้างวัตถุอะไร | prefab ฐานและ FOB ของ NGS ยังไม่ได้เตรียม |
 
-### 6. Configure building restrictions and cleanup
+**อย่าสับสน:** การเปิดแผนที่เดิมใน World Editor ไม่เท่ากับสร้าง scenario ที่เล่นได้ และการคอมไพล์ `NGS_ConflictGameMode` ผ่านไม่เท่ากับผูก GameMode เข้ากับ world แล้ว
 
-1. Place a zone entity at each friendly MOB or FOB and add `NGS_ZoneBuildRestrictionComponent`. Set its **Restricted radius in meters** around that entity.
-2. Configure the actual campaign building editor prefab to use `NGS_RestrictedBuildingPlacingEditorComponent` for server-side placement checks. The exact prefab replacement depends on your world and is not yet verified.
-3. For automatic corpse or wreck registration, add `NGS_CleanupCandidateComponent` to the appropriate prefab and select its cleanup category. Loose player-dropped items are tracked by the GameMode when enabled.
-4. Adjust cleanup settings in `Arma_Reforger\NGS_ConflictPVE\Configs\gameplay\cleanup.json`.
+#### 2.2 เลือกแผนที่ต้นทางใน Workbench
 
-**Check:** In a server test, try building inside and outside the zone as both an ordinary player and a verified admin. Test with any other building mods too: their placement systems may bypass this component. Confirm eligible corpses, wrecks, and dropped items are cleaned up without removing active player equipment.
+**ทำใน:** หน้าหลัก Workbench ของ addon `NGS_ConflictPVE`
 
-### 7. Validate settings and test the full loop
+1. เปิด `Arma_Reforger\NGS_ConflictPVE\addon.gproj` และตรวจชื่อ `NGS_ConflictPVE` บนแถบชื่อหน้าต่าง
+2. หาแถบ **Resource Browser** ทางซ้าย ซึ่งแสดงทรัพยากรเป็นต้นไม้
+3. ในต้นไม้ ให้มองหารายการ **ArmaReforger** ซึ่งเป็นทรัพยากรเกม และ **NGSConflictPVE** ซึ่งเป็น addon ของเรา ทั้งสองชื่อเคยปรากฏใน Workbench ที่ตรวจ
+4. เลือกแผนที่เดิมของเกมที่ต้องการใช้ โดยตรวจว่าเป็น world ที่เปิดใน World Editor ได้และมีพื้นที่เหมาะสำหรับ MOB, FOB และเส้นทางยานพาหนะ
+5. จดชื่อและ resource reference จริงของ world ที่เลือกไว้ เพื่อใช้ตรวจในขั้นผูก scenario อย่านำชื่อจากตัวอย่างของคนอื่นมาใช้โดยไม่ตรวจ
 
-From PowerShell in `Arma_Reforger\NGS_ConflictPVE`, run:
+**จุดที่ยังไม่ยืนยัน:** ตำแหน่งไฟล์ world ของแผนที่ที่คุณจะเลือก และวิธีเปิด/สร้างงานอ้างอิงจาก world นั้นใน Workbench เวอร์ชันนี้ ยังไม่ได้ตรวจทีละคลิก ในหน้าที่ตรวจพบปุ่ม **World Editor** เป็นสีเทา จึงยังบอกไม่ได้ว่าต้องทำสิ่งใดเพื่อเปิดใช้งาน หากปุ่มยังเป็นสีเทาหรือหา world ไม่พบ ให้หยุดและส่งภาพ Resource Browser พร้อมชื่อแผนที่ที่เลือก
+
+**ผ่านเมื่อ:** คุณระบุ world ต้นทางจริงได้และเปิดพื้นที่นั้นใน World Editor ได้ โดยยังไม่บันทึกทับ world ต้นฉบับของเกม
+
+#### 2.3 สร้างพื้นที่ทำงานของ NGS โดยไม่แก้ต้นฉบับ
+
+1. ใน World Editor ให้ใช้วิธีของ Workbench ที่สร้างงานสำหรับ addon ของคุณบน world ต้นทาง เช่น world/scene ที่อ้างอิงต้นทางตามที่เครื่องมือรุ่นนั้นรองรับ
+2. ตั้งชื่อที่แยกจากต้นฉบับได้ง่าย เช่น `NGS_PVE_Test` และบันทึกงานไว้ภายใต้ addon `NGSConflictPVE`
+3. ใช้พื้นที่ทำงานของ NGS สำหรับสิ่งที่คุณวางเพิ่ม อย่าบันทึกทับ asset ของเกมหลัก อย่าใช้ File Explorer คัดลอกไฟล์ world ของเกมแบบเดาเอง
+4. ก่อนวางฐานจำนวนมาก ให้บันทึกงาน ปิดแล้วเปิดงาน NGS กลับมาเพื่อตรวจว่ายังอ้างอิงแผนที่ต้นทางและบันทึกงานถูกที่
+
+**ยังไม่ยืนยัน:** ชื่อเมนูสร้าง world/scene วิธีอ้างอิง world ต้นทาง และชนิดไฟล์ที่ถูกต้องสำหรับแผนที่ที่คุณเลือก ต้องตรวจหน้าจอจริงก่อนดำเนินการ คำว่า `NGS_PVE_Test` เป็นเพียงชื่อแนะนำ ไม่ใช่ไฟล์ที่มีอยู่แล้ว
+
+**ผ่านเมื่อ:** เปิดงานที่บันทึกใน addon กลับมาแล้วเห็นแผนที่ต้นทาง และตรวจได้ว่าการเปลี่ยนแปลงอยู่ในงาน NGS ไม่ใช่ต้นฉบับเกม
+
+#### 2.4 ผูก GameMode และเตรียม scenario
+
+1. ค้นหา/สร้าง GameMode prefab สำหรับภารกิจที่ใช้คลาส `NGS_ConflictGameMode` ซึ่งอยู่ใน `Arma_Reforger\NGS_ConflictPVE\Scripts\Game\NGS_Core\NGS_ConflictGameMode.c`
+2. ถ้าพบช่อง preset ของ GameMode ให้เริ่มด้วย `Configs/presets/default.json` ซึ่งเป็น path **ภายใน addon** ไม่ใช่ path เต็มของ Windows
+3. ตั้งค่าภารกิจ/scenario ให้เปิดงาน world ของ NGS จากข้อ 2.3 และใช้ GameMode ที่เตรียมในข้อนี้
+4. ตรวจว่าไม่มี GameMode อื่นที่ทำให้เข้าใจผิดว่าภารกิจนี้ใช้ NGS ทั้งที่จริงใช้ของเดิม
+5. บันทึกงาน แล้วจึงทดลองเริ่มภารกิจและดู log ของเซิร์ฟเวอร์
+
+**หยุดก่อนถ้ายังทำไม่ได้:** ขั้นคลิกสร้าง GameMode prefab, ผูกกับ world และสร้าง scenario ยังไม่ผ่านการตรวจบนเครื่องนี้ จึงไม่ควรเดาชื่อเมนูหรือสร้างไฟล์ `.conf` เองจากตัวอย่างสมมติ ส่งภาพหน้าต่าง GameMode/world ที่เปิดอยู่เพื่อหาขั้นตอนที่ตรงกับแผนที่นั้น
+
+**ผ่านเมื่อ:** ตรวจได้ว่าการเริ่ม scenario เปิด world ของ NGS และเรียก `NGS_ConflictGameMode` จริง โดยไม่พบคำเตือนว่าหา NGS GameMode ไม่พบ การที่สคริปต์มีอยู่หรือช่อง Errors เป็น 0 เพียงอย่างเดียวยังไม่ยืนยันข้อนี้
+
+#### 2.5 วางแผนจุดที่จะสร้างก่อนลงมือ
+
+เพื่อให้ตรวจง่าย ให้เริ่มจากพื้นที่ทดสอบเล็ก ๆ ก่อนขยายทั้งแผนที่:
+
+1. เลือกพื้นที่ **MOB 1 จุด** ที่มีสนามบินหรือพื้นที่สำหรับสนามบิน และตรวจพื้นที่จอด/ทางเข้าออก
+2. เลือกพื้นที่ **FOB ฝ่ายเรา 1 จุด** ที่มีที่วางลานเฮลิคอปเตอร์ คลังเสบียง และโรงพยาบาลสนาม
+3. เลือก **ตำแหน่ง FOB ศัตรู 2 จุด** ที่ต่างกัน จุดเหล่านี้เป็นเพียงตัวเลือกให้ระบบสุ่ม ไม่ได้หมายความว่าจะเกิดพร้อมกัน 2 ฐาน
+4. เลือก **จุดเสบียง 1 จุด** ที่ผู้เล่นเข้าถึงได้
+5. จดตำแหน่งที่เลือกหรือชื่อสถานที่จริงไว้ เพื่อกลับมาทดสอบซ้ำ และหลีกเลี่ยงตำแหน่งที่วัตถุเกิดใต้พื้นหรือชนอาคารเดิม
+
+จำนวนข้างต้นเป็น **แผนทดลอง** ไม่ใช่ข้อบังคับของสคริปต์ เมื่อทดสอบสำเร็จแล้วจึงค่อยเพิ่มจุดและทดสอบภาระเครื่อง
+
+| สิ่งที่จะวาง | ต้องวางกี่จุดในการทดลอง | Component / การตั้งค่าที่เกี่ยวข้อง |
+|---|---:|---|
+| ตัวแทน MOB | 1 | `NGS_FriendlyBaseComponent`, เลือก `NGS_BASE_MOB` |
+| ตัวแทน FOB ฝ่ายเรา | 1 | `NGS_FriendlyBaseComponent`, เลือก `NGS_BASE_FOB` |
+| จุดศูนย์กลางเขตห้ามสร้าง | 1 ต่อฐานที่ต้องการจำกัด | `NGS_ZoneBuildRestrictionComponent` และต้องผูก building editor ด้วย |
+| จุดสุ่ม FOB ศัตรู | 2 | `NGS_FOBSpawnPointComponent` แยกแต่ละจุด |
+| objective ของ FOB ศัตรู | 1 prefab | `NGS_EnemyFobObjectiveComponent`, damage และ faction ที่เข้ากันได้ |
+| จุดเสบียง | 1 | prefab สถานีที่ตั้ง `NGS_SupplyPointComponent` และ actions ที่เข้ากันได้ |
+
+**ขั้นถัดไป:** เมื่องาน world และ GameMode พร้อมแล้ว จึงทำขั้นที่ 3–8 เพื่อวางและตั้งค่าแต่ละรายการตามตาราง อย่าตั้งค่า 2 จุดสุ่มเป็น FOB prefab ทั้งสองจุด เพราะจุดสุ่มกับ prefab FOB เป็นคนละอย่าง
+
+### ขั้นที่ 3: สร้างฐานฝ่ายเรา MOB และ FOB
+
+**ทำใน:** Workbench → World Editor
+
+**MOB คือฐานหลัก** ให้คุณจัดวางอาคารและสนามบินจริงบนแผนที่ก่อน จากนั้น:
+
+1. เลือก entity/prefab ที่จะเป็นตัวแทนฐานหลัก
+2. เพิ่ม `NGS_FriendlyBaseComponent` ให้ entity นั้น หรือเพิ่มใน prefab ของ addon แล้วนำ prefab ไปวาง
+3. ตั้ง `Friendly base role` เป็น `NGS_BASE_MOB`
+4. ถ้ามีสนามบินจริง ให้เปิดตัวเลือก `Mark this MOB as having a fixed-wing airfield`
+
+**FOB คือฐานหน้า** วางลานเฮลิคอปเตอร์ คลังเสบียง และโรงพยาบาลสนามจริง แล้ว:
+
+1. เลือก entity/prefab ที่เป็นตัวแทนฐานหน้า
+2. เพิ่ม `NGS_FriendlyBaseComponent`
+3. ตั้ง `Friendly base role` เป็น `NGS_BASE_FOB`
+4. เปิดตัวเลือก helipad, supply depot และ field hospital ให้ตรงกับสิ่งที่วางจริง
+5. บันทึก world และ prefab
+
+**ผ่านเมื่อ:** เมื่อทดสอบบนเซิร์ฟเวอร์ ไม่มีคำเตือน NGS ว่าหา GameMode ไม่พบหรือระบุสิ่งอำนวยความสะดวกไม่ครบ ตรวจอาคารและบริการจริงแยกต่างหาก
+
+**สำคัญ:** ตัวเลือกเหล่านี้เป็นเพียงข้อมูล ไม่ได้สร้างอาคาร สนามบิน จุดรักษา หรือระบบเสบียงให้เอง
+
+### ขั้นที่ 4: ตั้งเขตห้ามสร้างในฐาน
+
+**ทำใน:** Workbench → World Editor และ prefab ของระบบสร้าง
+
+1. วาง entity ที่จะใช้เป็นจุดศูนย์กลางเขต เช่น กลาง MOB
+2. เพิ่ม `NGS_ZoneBuildRestrictionComponent` ให้ entity หรือ prefab ที่วาง
+3. ตั้ง `Restricted radius in meters` เป็นรัศมีจากจุดศูนย์กลาง หน่วยเป็นเมตร ค่าเริ่มต้นคือ `150`
+4. ทำซ้ำสำหรับ FOB ที่ต้องการป้องกัน
+5. ตั้งระบบวางสิ่งก่อสร้างฝั่งเซิร์ฟเวอร์ให้ใช้ `NGS_RestrictedBuildingPlacingEditorComponent` ด้วย การวาง zone อย่างเดียวไม่เพียงพอ
+
+**หยุดตรวจตรงนี้:** ยังไม่ได้ยืนยันว่าต้องแทน component ใน prefab ตัวใดสำหรับ world ของคุณ อย่าลบหรือแก้ prefab ของเกมหลักโดยเดา และอย่าคิดว่า mod สร้างฐานอื่นจะถูกบล็อกโดยอัตโนมัติ
+
+**ผ่านเมื่อทดสอบ:** ผู้เล่นปกติสร้างไม่ได้ภายในเขตแต่สร้างได้ภายนอก ส่วน admin ที่เซิร์ฟเวอร์ตรวจสอบสิทธิ์แล้วสร้างภายในได้ ต้องทดสอบจริงกับระบบสร้างที่ใช้
+
+### ขั้นที่ 5: วางจุดที่ FOB ศัตรูสามารถสุ่มเกิด
+
+**ทำใน:** Workbench → World Editor
+
+1. เลือกตำแหน่งแรกบนแผนที่ที่เหมาะกับการเกิด FOB ศัตรู
+2. วาง entity สำหรับใช้เป็นตัวแทนตำแหน่ง แล้วเพิ่ม `NGS_FOBSpawnPointComponent` ให้ entity หรือ prefab นั้น
+3. ทำซ้ำในตำแหน่งอื่น ๆ ตามต้องการ จุดเหล่านี้เป็น **ตำแหน่งให้เลือก** ไม่ใช่ตัว FOB ที่สร้างเสร็จแล้ว
+4. บันทึก world
+
+**ผ่านเมื่อทดสอบ:** จุดลงทะเบียนกับ NGS GameMode โดยไม่มีคำเตือนว่าหา GameMode ไม่พบ ทั้งนี้ FOB ยังไม่เกิดจนกว่าจะมี prefab และ resource ID ในขั้นถัดไป
+
+### ขั้นที่ 6: เตรียม FOB ศัตรูและใส่ resource ID
+
+**ทำใน:** Workbench สำหรับ prefab และ VS Code สำหรับ JSON
+
+1. เตรียม prefab ของ FOB ศัตรูใน addon รวมสิ่งปลูกสร้างที่ต้องการ
+2. เพิ่ม `NGS_EnemyFobObjectiveComponent` ให้ entity ของ objective
+3. สำหรับการตรวจว่า objective ถูกทำลาย ให้มี `SCR_DamageManagerComponent` ที่เข้ากันได้บน entity เดียวกัน
+4. สำหรับการตรวจการยึด ให้มี `FactionAffiliationComponent` บน entity เดียวกันและตั้งฝ่ายเริ่มต้นเป็นศัตรู ระบบยึดที่คุณเลือกต้องเปลี่ยน faction ของ component นี้จริง
+5. บันทึก prefab แล้วคัดลอก **resource ID แบบเต็ม** ของ prefab จาก Workbench รวม GUID และ path วิธีคัดลอกใน Workbench เวอร์ชันนี้ยังไม่ได้ยืนยัน ห้ามเดา GUID
+6. เปิดไฟล์ `Arma_Reforger\NGS_ConflictPVE\Configs\modpacks\vanilla.json` ใน VS Code
+7. หา `"enemyFob": []` แล้วใส่ resource ID จริงเป็นข้อความภายใน `[]` โดยมีเครื่องหมาย `"` ครอบ ห้ามใส่ชื่อ prefab อย่างเดียวหรือใส่ตัวอย่างสมมติแทน ID จริง
+8. บันทึก JSON และใช้เครื่องมือตรวจตามขั้นที่ 9
+
+**การทำงานที่ตั้งใจ:** สคริปต์ตรวจฝ่ายทุก 1 วินาที ถ้าฝ่ายเปลี่ยนจากฝ่ายเริ่มต้นจะรายงานการยึด; ถ้า damage state เป็น `DESTROYED` จะรายงานการทำลาย การเชื่อมระบบยึดและความเสียหายยังต้องทดสอบจริง
+
+**ผ่านเมื่อทดสอบ:** มีจุดเกิดอย่างน้อย 1 จุด มี resource ID ที่โหลดได้ และ FOB ศัตรูเกิดทีละ 1 ฐาน ถ้าไม่เกิดให้ดู `[NGS][WARN]` ใน log โดยเฉพาะคำเตือนเรื่อง `enemyFob`, จุดเกิด และการโหลด prefab
+
+### ขั้นที่ 7: เพิ่ม AI ยานพาหนะ เครื่องบิน และจุดเสบียง
+
+**ทำใน:** Workbench สำหรับ prefab/การวาง และ VS Code สำหรับ JSON
+
+1. เปิด `Arma_Reforger\NGS_ConflictPVE\Configs\modpacks\vanilla.json`
+2. ใส่ resource ID **จริง** จาก Workbench ในรายการที่ต้องการ:
+   - `enemyAi`: AI ศัตรู
+   - `enemyGroundVehicles`: ยานพาหนะภาคพื้นดินศัตรู
+   - `enemyPatrolHelicopters`: เฮลิคอปเตอร์ลาดตระเวนศัตรู
+   - `enemyAircraft`: เครื่องบินศัตรู
+   - `friendlyAircraft`: เครื่องบินฝ่ายเรา
+3. ตั้งค่า prefab ของ AI และยานพาหนะให้มีพฤติกรรม เส้นทาง และพลประจำที่เหมาะสม สคริปต์สร้าง entity และจำกัดจำนวน แต่ไม่ได้สร้าง waypoint หรือรับประกันว่าจะมีพลประจำให้เอง
+4. วาง prefab จุดเสบียงบน world และตั้ง `NGS_SupplyPointComponent` พร้อม action ของระบบ resupply เดิมที่เข้ากันได้ Component นี้สืบทอดพฤติกรรมเติม **แมกกาซีน** ไม่ได้สร้างบริการเสบียงทุกประเภทโดยอัตโนมัติ
+5. หากใช้ mod ภายนอก ต้องตั้ง dependency และติดตั้ง mod ให้ Workbench/เซิร์ฟเวอร์เข้าถึง resource ได้ แล้วทดสอบจริง
+
+**ผ่านเมื่อทดสอบ:** prefab ที่ใส่โหลดและเกิดได้ตามข้อจำกัด และผู้เล่นใช้งานจุดเติมกระสุนได้จริง
+
+**สำคัญ:** รายการ `friendlyMob`, `friendlyFob` และ `supplyPoints` มีอยู่ใน JSON แต่การใส่ ID ในรายการเหล่านี้ **ยังไม่ทำให้สคริปต์วางฐานหรือจุดเสบียงอัตโนมัติ** ต้องวางใน world เอง
+
+### ขั้นที่ 8: ตั้งค่าลบศพ ซาก และของตก
+
+1. เปิด `Arma_Reforger\NGS_ConflictPVE\Configs\gameplay\cleanup.json`
+2. ค่าเริ่มต้นเปิด cleanup (`"enabled": true`) และกำหนดช่วงตรวจ `intervalSeconds` เป็น 60 วินาที
+3. `minimumEntityAgeSeconds` เป็นอายุขั้นต่ำก่อนลบสำหรับรายการที่เกี่ยวข้อง ค่าเริ่มต้น 300 วินาที; `maxEntitiesPerPass` จำกัดจำนวนที่จัดการต่อรอบ ค่าเริ่มต้น 32
+4. สำหรับศพหรือซากที่ต้องการให้ลงทะเบียนเอง ให้เพิ่ม `NGS_CleanupCandidateComponent` ใน prefab ที่เหมาะสม และเลือกประเภท cleanup ให้ถูกต้อง
+5. ของที่ผู้เล่นทิ้งถูกติดตามโดย GameMode เมื่อเปิด cleanup และ loose-item cleanup
+
+**ผ่านเมื่อทดสอบ:** หลังเวลาที่ตั้งไว้ ศพ ซาก และของตกที่เข้าเงื่อนไขถูกลบเป็นรอบ ๆ โดยไม่ลบอุปกรณ์ที่ผู้เล่นกำลังใช้งาน อย่าถือว่าศพและซากจากทุก mod ลงทะเบียนแล้วโดยอัตโนมัติ
+
+### ขั้นที่ 9: ตรวจ JSON ด้วย PowerShell
+
+**ทำใน:** PowerShell บน Windows ไม่ใช่ช่อง Script Editor ของ Workbench
+
+1. เปิด PowerShell
+2. คัดลอกคำสั่งด้านล่างทั้งสองบรรทัดไปวาง แล้วกด Enter:
 
 ```powershell
+Set-Location "C:\Users\power\OneDrive\Desktop\Arma_Reforger\NGS_ConflictPVE"
 .\Tools\build-ngs-pve.ps1 -Preset default
 ```
 
-The tool checks JSON structure, not whether prefab IDs exist in Workbench. A warning about an empty enemy FOB list means an FOB cannot spawn.
-
-Then test on a server: spawn one FOB, capture it, defend for the configured time, observe cleanup, and confirm the next FOB appears. Repeat with destruction instead of capture. Check AI, vehicles, restrictions, and supply separately.
-
-For 128 players, select `Configs/presets/pop-128.json` in the GameMode **and** configure the server's own player limit separately. Test performance with the intended mods and player count; selecting the preset alone does not guarantee 128-player support or low-spec performance.
-
-## Project files
-
-### Project root
-
-- `addon.gproj` — Enfusion Workbench project definition, including the addon identity used by the scripts to resolve bundled config resources.
-- `resourceDatabase.rdb` — Workbench-managed resource database. It is generated/maintained by the tools; do not edit it by hand.
-- `Arma_Reforger\README.md` — This guide, located in the repository root, not inside the addon.
-
-### Configs
-
-- `Configs/presets/default.json` — Default config paths and runtime ceilings. Its current player target is 64.
-- `Configs/presets/low-spec.json` — Lower player and AI/vehicle/aircraft ceilings for a smaller server.
-- `Configs/presets/pop-128.json` — Config ceilings intended for a server configured separately for up to 128 players.
-- `Configs/gameplay/fob_loop.json` — Counterattack duration, delay before the next FOB, and the single-active-FOB setting.
-- `Configs/gameplay/cleanup.json` — Enables cleanup and controls its interval, age threshold, and maximum entities processed per pass.
-- `Configs/gameplay/ai_and_vehicles.json` — Hard-bounded AI, vehicle, aircraft, and helicopter counts, plus spawn batch size and interval.
-- `Configs/modpacks/vanilla.json` — Resource ID lists for base, supply point, enemy FOB, AI, vehicle, helicopter, and aircraft prefabs. The lists are currently empty, so these entities will not spawn until valid resource IDs are added.
-
-Preset `maxPlayers` is descriptive configuration; it does not change the server's connection limit. Set the server limit in its own server configuration.
-
-### Scripts/Game/NGS_Adapter
-
-- `Scripts/Game/NGS_Adapter/NGS_GameApiAdapter.c` — Centralizes guarded game, world, player, admin-role, entity lookup, and server-side prefab-spawn calls. It applies safe bounds and warns about failed operations.
-- `Scripts/Game/NGS_Adapter/.gitkeep` — Keeps the directory in Git if it would otherwise be empty.
-
-### Scripts/Game/NGS_Core
-
-- `Scripts/Game/NGS_Core/NGS_ConfigLoader.c` — Loads the selected preset and its gameplay/modpack JSON files, validates versions and values, and supplies fallback defaults with warnings.
-- `Scripts/Game/NGS_Core/NGS_FobStateMachine.c` — Tracks mapper-registered FOB slots and the lifecycle: one active FOB, capture and timed counterattack, cleanup after destruction or defense, then cooldown and another random slot.
-- `Scripts/Game/NGS_Core/NGS_ConflictGameMode.c` — Main coordinator. Loads configuration, registers bases and spawn slots, handles FOB events and player inventory item drops, and advances the loop on the server.
-- `Scripts/Game/NGS_Core/NGS_CappedSpawnManager.c` — Spawns configured AI and vehicles in bounded batches, tracks active entities, enforces caps (including AI-group member counts), and queues mission entities for cleanup.
-- `Scripts/Game/NGS_Core/NGS_CleanupManager.c` — Maintains a capped cleanup queue and removes eligible entities in batches. Captured/destroyed mission entities are handled separately from age-gated corpse, wreck, and loose-item cleanup.
-- `Scripts/Game/NGS_Core/.gitkeep` — Keeps the directory in Git if it would otherwise be empty.
-
-### Scripts/Game/NGS_Components
-
-- `Scripts/Game/NGS_Components/NGS_FOBSpawnPointComponent.c` — Registers and unregisters a mapper-placed enemy FOB spawn slot with the GameMode.
-- `Scripts/Game/NGS_Components/NGS_EnemyFobObjectiveComponent.c` — Watches FOB damage and polls its faction every second on the server. Destruction starts cleanup; a faction change away from its initial enemy faction starts the counterattack.
-- `Scripts/Game/NGS_Components/NGS_FriendlyBaseComponent.c` — Registers a static MOB or FOB and stores facility flags. The flags do not create the physical airfield, helipad, depot, or hospital.
-- `Scripts/Game/NGS_Components/NGS_ZoneBuildRestrictionComponent.c` — Registers a mapper-placed restricted-radius zone and allows server-verified administrators to build inside it.
-- `Scripts/Game/NGS_Components/NGS_RestrictedBuildingPlacingEditorComponent.c` — Applies the zone policy during server-side campaign building placement. It must replace/configure the placement component used by the actual building editor prefab.
-- `Scripts/Game/NGS_Components/NGS_SupplyPointComponent.c` — Inherits the native magazine-resupply support station behavior. Configure the matching native resupply actions and any service-point presentation needed by the map.
-- `Scripts/Game/NGS_Components/NGS_CleanupCandidateComponent.c` — Registers configured corpses or wrecks after their damage state becomes destroyed. Player-dropped items are tracked by the GameMode when loose-item cleanup is enabled.
-- `Scripts/Game/NGS_Components/.gitkeep` — Keeps the directory in Git if it would otherwise be empty.
-
-### Prefabs and Tools
-
-- `Prefabs/Zones/.gitkeep` — Placeholder for mapper-authored MOB/FOB restriction-zone prefabs.
-- `Prefabs/Spawners/.gitkeep` — Placeholder for mapper-authored spawn-point or spawner prefabs.
-- `Tools/build-ngs-pve.ps1` — Validates a preset and its referenced JSON files, checks resource-list entries, and can copy the `Configs` directory to an explicit target.
-- `Tools/.gitkeep` — Keeps the directory in Git if it would otherwise be empty.
-
-## Runtime flow
-
-1. The GameMode loads the preset selected in its `m_sPresetPath` attribute (default: `Configs/presets/default.json`).
-2. Mapper-placed `NGS_FOBSpawnPointComponent` entities register candidate slots. The state machine selects one slot and the GameMode spawns one configured enemy FOB prefab.
-3. The FOB objective component reports destruction or detects capture through its one-second faction poll. Capture starts the configured counterattack timer; destruction goes directly to cleanup.
-4. The spawn manager uses the configured modpack IDs and applies preset and hard caps.
-5. Cleanup runs in batches. After mission cleanup, the state machine waits for the configured delay and selects another slot.
-
-## Config validation
-
-Run these commands from the addon directory:
+3. หากต้องการตรวจ preset อื่น ให้ใช้คำสั่งใดคำสั่งหนึ่งต่อไปนี้:
 
 ```powershell
-.\Tools\build-ngs-pve.ps1 -Preset default
 .\Tools\build-ngs-pve.ps1 -Preset low-spec
 .\Tools\build-ngs-pve.ps1 -Preset pop-128
 ```
 
-To copy configs to another directory (which will receive a `Configs` subdirectory):
+**ผ่านเมื่อ:** ขึ้นข้อความว่า preset และ JSON ที่อ้างอิง `are valid`. ถ้ารายการ `enemyFob` ว่าง จะมี warning ว่า FOB จะไม่เกิด ซึ่งเป็นสิ่งที่คาดไว้จนกว่าจะใส่ ID จริง
 
-```powershell
-.\Tools\build-ngs-pve.ps1 -Preset default -SyncTo "C:\path\to\target"
-```
+**ข้อจำกัด:** เครื่องมือนี้ตรวจโครงสร้าง JSON ไม่ได้ยืนยันว่า resource ID มีอยู่จริง ไม่ได้คอมไพล์สคริปต์ และไม่ได้ทดสอบในเกม หากเปิด PowerShell จากเครื่องอื่น ให้เปลี่ยน path ใน `Set-Location` ให้ตรงกับตำแหน่งโปรเจกต์บนเครื่องนั้น
 
-The script validates JSON/config structure only; it does not compile Enforce Script or test the mode in-game.
+### ขั้นที่ 10: ทดสอบภารกิจและผู้เล่น
+
+หลังเชื่อม GameMode, world, prefab และ resource ID แล้ว ให้ทดสอบบนเซิร์ฟเวอร์:
+
+1. เริ่มภารกิจและตรวจ log ที่มี `[NGS][WARN]`
+2. ตรวจว่ามี FOB ศัตรูเกิดเพียง 1 ฐาน
+3. ยึด FOB และตรวจว่ามีช่วงป้องกันตามเวลาที่ตั้งใน `Configs\gameplay\fob_loop.json` ค่าเริ่มต้นคือ 600 วินาที
+4. ตรวจการลบวัตถุภารกิจ รอช่วงพักค่าเริ่มต้น 120 วินาที แล้วตรวจว่าเลือกจุด FOB ถัดไป
+5. ทดสอบการทำลาย FOB แยกจากการยึด จากนั้นทดสอบ AI, ยานพาหนะ, จุดเสบียง และเขตห้ามสร้างทีละระบบ
+6. ทดสอบซ้ำพร้อม mod และจำนวนผู้เล่นที่ต้องการ พร้อมดูประสิทธิภาพเครื่องเซิร์ฟเวอร์
+
+**128 ผู้เล่น:** `Configs/presets/pop-128.json` เป็นชุดเพดานของ NGS เท่านั้น ต้องตั้งจำนวนผู้เล่นสูงสุดใน server configuration แยกต่างหาก และยังไม่ได้พิสูจน์ว่าเครื่องสเปกต่ำจะรองรับ 128 คนได้
+
+## รายละเอียดไฟล์ในโปรเจกต์
+
+ด้านล่างนี้ path เริ่มจาก `Arma_Reforger\NGS_ConflictPVE\` ยกเว้น `README.md` ที่อยู่ใน `Arma_Reforger\`:
+
+### ไฟล์โครงการและเครื่องมือ
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `addon.gproj` | ไฟล์โครงการที่ Workbench ใช้เปิด addon |
+| `resourceDatabase.rdb` | ฐานข้อมูลทรัพยากรที่ Workbench ดูแล ไม่ควรแก้ด้วยมือ |
+| `Tools\build-ngs-pve.ps1` | ตรวจ preset และ JSON ที่อ้างอิง ดูขั้นที่ 9 |
+| `.gitkeep` ในโฟลเดอร์ต่าง ๆ | ช่วยเก็บโฟลเดอร์ว่างไว้ใน Git ไม่ใช่ prefab หรือสคริปต์ |
+
+### ไฟล์ตั้งค่า
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `Configs\presets\default.json` | ชุดเริ่มต้น ค่า `maxPlayers` เป็น 64 |
+| `Configs\presets\low-spec.json` | ชุดลดเพดาน AI/ยานพาหนะ ค่า `maxPlayers` เป็น 32 |
+| `Configs\presets\pop-128.json` | ชุดเพดานสำหรับเป้าหมาย 128 คน ไม่ได้ตั้ง server limit ให้เอง |
+| `Configs\gameplay\fob_loop.json` | เวลาป้องกัน เวลาพักก่อน FOB ถัดไป และข้อกำหนด FOB เดียว |
+| `Configs\gameplay\cleanup.json` | เปิด/ปิดและกำหนดช่วงเวลา อายุ และจำนวนในการลบ |
+| `Configs\gameplay\ai_and_vehicles.json` | เพดาน AI/ยานพาหนะ และจำนวน/ช่วงเวลาในการสร้างเป็นชุด |
+| `Configs\modpacks\vanilla.json` | รายการ resource ID ที่ใช้สร้าง FOB ศัตรูและกำลังต่าง ๆ; เริ่มต้นเป็นรายการว่าง |
+
+### สคริปต์หลัก
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `Scripts\Game\NGS_Adapter\NGS_GameApiAdapter.c` | จุดรวมการเรียก API เกม เช่น โหลด prefab ตรวจเซิร์ฟเวอร์และผู้ดูแล |
+| `Scripts\Game\NGS_Core\NGS_ConfigLoader.c` | โหลด preset และ JSON พร้อมคำเตือนและค่าเริ่มต้นเมื่อข้อมูลมีปัญหา |
+| `Scripts\Game\NGS_Core\NGS_FobStateMachine.c` | ติดตามสถานะ FOB: เลือกจุด → เปิดใช้งาน → ป้องกัน/ทำลาย → cleanup → รอจุดถัดไป |
+| `Scripts\Game\NGS_Core\NGS_ConflictGameMode.c` | ตัวประสานงานหลัก โหลด config รับฐาน/จุดเกิด และเรียกแต่ละระบบ |
+| `Scripts\Game\NGS_Core\NGS_CappedSpawnManager.c` | สร้าง AI และยานพาหนะตามรายการและเพดานที่ตั้ง |
+| `Scripts\Game\NGS_Core\NGS_CleanupManager.c` | จัดคิวและลบวัตถุที่เข้าเงื่อนไขเป็นชุด |
+
+### Component สำหรับผู้สร้างแผนที่
+
+| ไฟล์ใน `Scripts\Game\NGS_Components\` | ใส่กับอะไร / ทำอะไร |
+|---|---|
+| `NGS_FOBSpawnPointComponent.c` | จุดตำแหน่งที่อนุญาตให้สุ่ม FOB ศัตรู |
+| `NGS_EnemyFobObjectiveComponent.c` | objective ของ FOB ศัตรู เพื่อตรวจการทำลายหรือเปลี่ยนฝ่าย |
+| `NGS_FriendlyBaseComponent.c` | ตัวแทนฐาน MOB/FOB ฝ่ายเราและข้อมูลสิ่งอำนวยความสะดวก |
+| `NGS_ZoneBuildRestrictionComponent.c` | จุดศูนย์กลางและรัศมีเขตห้ามสร้าง |
+| `NGS_RestrictedBuildingPlacingEditorComponent.c` | ระบบตรวจสิทธิ์เมื่อวางสิ่งก่อสร้างฝั่งเซิร์ฟเวอร์ ต้องตั้งใน editor prefab ที่ใช้งานจริง |
+| `NGS_SupplyPointComponent.c` | จุดบริการที่สืบทอดพฤติกรรมเติมแมกกาซีน ต้องตั้ง action ที่เกี่ยวข้อง |
+| `NGS_CleanupCandidateComponent.c` | ลงทะเบียนศพหรือซากที่ตั้งค่าไว้เมื่อถูกทำลาย |
+
+## เมื่อพบปัญหา
+
+| อาการ | ตรวจอะไรก่อน |
+|---|---|
+| `Errors` ไม่เป็น 0 | เปิดรายละเอียดใน Script Editor และดูไฟล์/บรรทัดที่แจ้ง |
+| สคริปต์ผ่านแต่ไม่มี FOB | ตรวจ GameMode, จุด spawn, รายการ `enemyFob` และ log ไม่ใช่ตรวจคอมไพล์ซ้ำอย่างเดียว |
+| ฐานฝ่ายเราไม่มีอาคาร | ต้องวางอาคารจริง; component และ checkbox ไม่ได้สร้างให้ |
+| ยึด FOB แล้วไม่มีการป้องกัน | ตรวจว่า objective อยู่บน entity ที่ถูกต้องและ faction เปลี่ยนจริง; ระบบยึดยังต้องทดสอบ |
+| ผู้เล่นยังสร้างในเขตได้ | ตรวจทั้ง zone และ building editor component รวมถึงระบบสร้างของ mod อื่น |
+| จุดเสบียงกดใช้ไม่ได้ | ตรวจ prefab และ native resupply actions ไม่ใช่เพิ่ม component อย่างเดียว |
+| ต้องการ 128 คน | ตั้งค่าจำนวนผู้เล่นในเซิร์ฟเวอร์แยกจาก preset แล้วทดสอบโหลดจริง |
