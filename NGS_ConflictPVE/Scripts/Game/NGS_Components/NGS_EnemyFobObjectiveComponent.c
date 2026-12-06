@@ -5,12 +5,16 @@ class NGS_EnemyFobObjectiveComponentClass : ScriptComponentClass
 
 class NGS_EnemyFobObjectiveComponent : ScriptComponent
 {
+	protected static const int FACTION_POLL_INTERVAL_MS = 1000;
+
 	protected IEntity m_Owner;
 	protected SCR_DamageManagerComponent m_DamageManager;
 	protected FactionAffiliationComponent m_FactionAffiliation;
 	protected Faction m_InitialFaction;
 	protected bool m_bCompletionNotified;
 	protected bool m_bWarnedMissingCaptureSignal;
+	protected bool m_bWarnedMissingCallQueue;
+	protected bool m_bFactionPollScheduled;
 
 	override void OnPostInit(IEntity owner)
 	{
@@ -37,7 +41,7 @@ class NGS_EnemyFobObjectiveComponent : ScriptComponent
 			if (!m_InitialFaction)
 				m_InitialFaction = m_FactionAffiliation.GetDefaultAffiliatedFaction();
 
-			m_FactionAffiliation.GetOnFactionChanged().Insert(OnFactionChanged);
+			ScheduleFactionPoll();
 		}
 
 		if (!m_DamageManager && !m_FactionAffiliation && !m_bWarnedMissingCaptureSignal)
@@ -52,8 +56,18 @@ class NGS_EnemyFobObjectiveComponent : ScriptComponent
 		if (m_DamageManager)
 			m_DamageManager.GetOnDamageStateChanged().Remove(OnDamageStateChanged);
 
-		if (m_FactionAffiliation)
-			m_FactionAffiliation.GetOnFactionChanged().Remove(OnFactionChanged);
+		if (m_bFactionPollScheduled)
+		{
+			ArmaReforgerScripted game = NGS_GameApiAdapter.GetGameInstance();
+			if (game)
+			{
+				ScriptCallQueue callQueue = game.GetCallqueue();
+				if (callQueue)
+					callQueue.Remove(PollFaction);
+			}
+
+			m_bFactionPollScheduled = false;
+		}
 
 		super.OnDelete(owner);
 	}
@@ -64,19 +78,53 @@ class NGS_EnemyFobObjectiveComponent : ScriptComponent
 			NotifyCompletion(true);
 	}
 
-	protected void OnFactionChanged(FactionAffiliationComponent owner, Faction previousFaction, Faction newFaction)
+	protected void ScheduleFactionPoll()
 	{
-		if (!newFaction)
+		if (!NGS_GameApiAdapter.IsServer() || !m_Owner || !m_FactionAffiliation || m_bCompletionNotified || m_bFactionPollScheduled)
 			return;
 
-		if (!m_InitialFaction)
+		ArmaReforgerScripted game = NGS_GameApiAdapter.GetGameInstance();
+		if (!game)
+			return;
+
+		ScriptCallQueue callQueue = game.GetCallqueue();
+		if (!callQueue)
 		{
-			m_InitialFaction = newFaction;
+			if (!m_bWarnedMissingCallQueue)
+			{
+				Warn("Could not monitor FOB capture because the game call queue is unavailable.");
+				m_bWarnedMissingCallQueue = true;
+			}
+
 			return;
 		}
 
-		if (newFaction != m_InitialFaction)
-			NotifyCompletion(false);
+		callQueue.CallLater(PollFaction, FACTION_POLL_INTERVAL_MS, false);
+		m_bFactionPollScheduled = true;
+	}
+
+	protected void PollFaction()
+	{
+		m_bFactionPollScheduled = false;
+		if (!NGS_GameApiAdapter.IsServer() || !m_Owner || !m_FactionAffiliation || m_bCompletionNotified)
+			return;
+
+		Faction currentFaction = m_FactionAffiliation.GetAffiliatedFaction();
+		if (!currentFaction)
+			currentFaction = m_FactionAffiliation.GetDefaultAffiliatedFaction();
+
+		if (currentFaction)
+		{
+			if (!m_InitialFaction)
+				m_InitialFaction = currentFaction;
+			else if (currentFaction != m_InitialFaction)
+			{
+				NotifyCompletion(false);
+				return;
+			}
+		}
+
+		ScheduleFactionPoll();
 	}
 
 	protected void NotifyCompletion(bool destroyed)

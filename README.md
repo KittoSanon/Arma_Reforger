@@ -39,7 +39,7 @@ Preset `maxPlayers` is descriptive configuration; it does not change the server'
 ### Scripts/Game/NGS_Components
 
 - `Scripts/Game/NGS_Components/NGS_FOBSpawnPointComponent.c` — Registers and unregisters a mapper-placed enemy FOB spawn slot with the GameMode.
-- `Scripts/Game/NGS_Components/NGS_EnemyFobObjectiveComponent.c` — Watches the FOB's damage and faction changes. Destruction starts cleanup; a faction change away from its initial enemy faction starts the counterattack.
+- `Scripts/Game/NGS_Components/NGS_EnemyFobObjectiveComponent.c` — Watches FOB damage and polls its faction every second on the server. Destruction starts cleanup; a faction change away from its initial enemy faction starts the counterattack.
 - `Scripts/Game/NGS_Components/NGS_FriendlyBaseComponent.c` — Registers a static MOB or FOB and stores facility flags. The flags do not create the physical airfield, helipad, depot, or hospital.
 - `Scripts/Game/NGS_Components/NGS_ZoneBuildRestrictionComponent.c` — Registers a mapper-placed restricted-radius zone and allows server-verified administrators to build inside it.
 - `Scripts/Game/NGS_Components/NGS_RestrictedBuildingPlacingEditorComponent.c` — Applies the zone policy during server-side campaign building placement. It must replace/configure the placement component used by the actual building editor prefab.
@@ -58,7 +58,7 @@ Preset `maxPlayers` is descriptive configuration; it does not change the server'
 
 1. The GameMode loads the preset selected in its `m_sPresetPath` attribute (default: `Configs/presets/default.json`).
 2. Mapper-placed `NGS_FOBSpawnPointComponent` entities register candidate slots. The state machine selects one slot and the GameMode spawns one configured enemy FOB prefab.
-3. The FOB objective component reports destruction or capture. Capture starts the configured counterattack timer; destruction goes directly to cleanup.
+3. The FOB objective component reports destruction or detects capture through its one-second faction poll. Capture starts the configured counterattack timer; destruction goes directly to cleanup.
 4. The spawn manager uses the configured modpack IDs and applies preset and hard caps.
 5. Cleanup runs in batches. After mission cleanup, the state machine waits for the configured delay and selects another slot.
 

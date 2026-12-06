@@ -23,7 +23,8 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 	protected ref array<IEntity> m_aFriendlyFobBases = new array<IEntity>();
 	protected ref array<ref NGS_PlayerInventoryRegistration> m_aPlayerInventoryRegistrations = new array<ref NGS_PlayerInventoryRegistration>();
 	protected IEntity m_ActiveFobEntity;
-	protected int m_iSpawnedFobSlotId = -1;
+	protected EntityID m_iSpawnedFobSlotId;
+	protected bool m_bHasSpawnedFobSlot;
 	protected float m_fSpawnRetrySeconds;
 	protected bool m_bFobLoopTickScheduled;
 	protected bool m_bMissionCleanupQueued;
@@ -49,8 +50,8 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 		m_Config = config;
 		m_FobStateMachine.Initialize(config.fobLoop);
 		m_CleanupManager.Initialize(config.cleanup);
-		GetOnPlayerSpawned().Insert(OnPlayerSpawned);
-		GetOnPlayerDisconnected().Insert(OnPlayerDisconnected);
+		GetOnPlayerSpawned().Insert(OnNGSPlayerSpawned);
+		GetOnPlayerDisconnected().Insert(OnNGSPlayerDisconnected);
 		RegisterExistingPlayers();
 
 		NGS_PresetLimits presetLimits;
@@ -84,8 +85,8 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 
 	override void OnGameEnd()
 	{
-		GetOnPlayerSpawned().Remove(OnPlayerSpawned);
-		GetOnPlayerDisconnected().Remove(OnPlayerDisconnected);
+		GetOnPlayerSpawned().Remove(OnNGSPlayerSpawned);
+		GetOnPlayerDisconnected().Remove(OnNGSPlayerDisconnected);
 		UnregisterPlayerInventories();
 
 		if (m_bFobLoopTickScheduled)
@@ -119,12 +120,12 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 			RegisterPlayerInventory(playerIds[i], NGS_GameApiAdapter.GetPlayerControlledEntity(playerIds[i]));
 	}
 
-	protected void OnPlayerSpawned(int playerId, IEntity playerEntity)
+	protected void OnNGSPlayerSpawned(int playerId, IEntity playerEntity)
 	{
 		RegisterPlayerInventory(playerId, playerEntity);
 	}
 
-	protected void OnPlayerDisconnected(int playerId)
+	protected void OnNGSPlayerDisconnected(int playerId)
 	{
 		for (int i = m_aPlayerInventoryRegistrations.Count() - 1; i >= 0; i--)
 		{
@@ -249,14 +250,14 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 		if (inventoryItem && inventoryItem.GetParentSlot())
 			return;
 
-		if (!m_CleanupManager.RegisterCandidate(item, NGS_CLEANUP_LOOSE_ITEM) && !m_bWarnedLooseItemRegistrationFailure)
+		if (!m_CleanupManager.RegisterCandidate(item, NGS_CleanupCategory.NGS_CLEANUP_LOOSE_ITEM) && !m_bWarnedLooseItemRegistrationFailure)
 		{
 			Warn("Could not register a dropped item for cleanup; verify cleanup capacity and configuration.");
 			m_bWarnedLooseItemRegistrationFailure = true;
 		}
 	}
 
-	bool RegisterFobSpawnSlot(int slotId)
+	bool RegisterFobSpawnSlot(EntityID slotId)
 	{
 		if (!m_FobStateMachine)
 		{
@@ -267,7 +268,7 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 		return m_FobStateMachine.RegisterSpawnSlot(slotId);
 	}
 
-	bool UnregisterFobSpawnSlot(int slotId)
+	bool UnregisterFobSpawnSlot(EntityID slotId)
 	{
 		if (!m_FobStateMachine)
 			return false;
@@ -418,15 +419,15 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 	NGS_FobLoopState GetFobLoopState()
 	{
 		if (!m_FobStateMachine)
-			return NGS_FOB_LOOP_UNINITIALIZED;
+			return NGS_FobLoopState.NGS_FOB_LOOP_UNINITIALIZED;
 
 		return m_FobStateMachine.GetState();
 	}
 
-	int GetActiveFobSpawnSlotId()
+	EntityID GetActiveFobSpawnSlotId()
 	{
 		if (!m_FobStateMachine)
-			return -1;
+			return null;
 
 		return m_FobStateMachine.GetCurrentSpawnSlotId();
 	}
@@ -454,14 +455,14 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 		if (m_fSpawnRetrySeconds > 0)
 			m_fSpawnRetrySeconds -= 1.0;
 
-		if (state == NGS_FOB_LOOP_ACTIVE)
+		if (state == NGS_FobLoopState.NGS_FOB_LOOP_ACTIVE)
 			TrySpawnActiveFob();
 
 		state = m_FobStateMachine.GetState();
-		if (state == NGS_FOB_LOOP_COUNTERATTACK && m_SpawnManager)
+		if (state == NGS_FobLoopState.NGS_FOB_LOOP_COUNTERATTACK && m_SpawnManager)
 			m_SpawnManager.TickCounterattack(GetEnemyFobSpawnAnchor(), 1.0);
 
-		if (state == NGS_FOB_LOOP_CLEANUP && m_ActiveFobEntity && m_CleanupManager)
+		if (state == NGS_FobLoopState.NGS_FOB_LOOP_CLEANUP && m_ActiveFobEntity && m_CleanupManager)
 		{
 			if (!m_CleanupManager.DeleteCapturedFob(m_ActiveFobEntity))
 			{
@@ -470,11 +471,12 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 			}
 
 			m_ActiveFobEntity = null;
-			m_iSpawnedFobSlotId = -1;
+			m_iSpawnedFobSlotId = null;
+			m_bHasSpawnedFobSlot = false;
 			m_fSpawnRetrySeconds = 0;
 		}
 
-		if (state == NGS_FOB_LOOP_CLEANUP && !m_bMissionCleanupQueued && m_SpawnManager && m_CleanupManager)
+		if (state == NGS_FobLoopState.NGS_FOB_LOOP_CLEANUP && !m_bMissionCleanupQueued && m_SpawnManager && m_CleanupManager)
 		{
 			m_SpawnManager.RegisterMissionEntitiesForCleanup(m_CleanupManager);
 			m_bMissionCleanupQueued = true;
@@ -483,7 +485,7 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 		if (m_CleanupManager)
 			m_CleanupManager.Tick(1.0);
 
-		if (state == NGS_FOB_LOOP_CLEANUP && m_CleanupManager && m_CleanupManager.IsComplete())
+		if (state == NGS_FobLoopState.NGS_FOB_LOOP_CLEANUP && m_CleanupManager && m_CleanupManager.IsComplete())
 		{
 			if (m_SpawnManager)
 				m_SpawnManager.ResetAfterCleanup();
@@ -506,8 +508,8 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 			return;
 		}
 
-		int slotId = m_FobStateMachine.GetCurrentSpawnSlotId();
-		if (slotId < 0 || slotId == m_iSpawnedFobSlotId || m_fSpawnRetrySeconds > 0)
+		EntityID slotId = m_FobStateMachine.GetCurrentSpawnSlotId();
+		if (!m_FobStateMachine.HasCurrentSpawnSlot() || !slotId || (m_bHasSpawnedFobSlot && slotId == m_iSpawnedFobSlotId) || m_fSpawnRetrySeconds > 0)
 			return;
 
 		m_fSpawnRetrySeconds = 10.0;
@@ -560,6 +562,7 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 		if (m_ActiveFobEntity)
 		{
 			m_iSpawnedFobSlotId = slotId;
+			m_bHasSpawnedFobSlot = true;
 			m_fSpawnRetrySeconds = 0;
 			if (m_SpawnManager)
 				m_SpawnManager.SpawnInitialEnemyDefenders(m_ActiveFobEntity);
@@ -590,8 +593,8 @@ class NGS_ConflictGameMode : SCR_BaseGameMode
 		if (!m_FobStateMachine)
 			return null;
 
-		int slotId = m_FobStateMachine.GetCurrentSpawnSlotId();
-		if (slotId < 0)
+		EntityID slotId = m_FobStateMachine.GetCurrentSpawnSlotId();
+		if (!m_FobStateMachine.HasCurrentSpawnSlot() || !slotId)
 			return null;
 
 		return NGS_GameApiAdapter.FindEntityByID(slotId);

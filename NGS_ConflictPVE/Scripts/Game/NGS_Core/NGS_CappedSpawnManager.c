@@ -183,7 +183,7 @@ class NGS_CappedSpawnManager
 		foreach (IEntity entity : entities)
 		{
 			if (entity)
-				cleanupManager.RegisterCandidate(entity, NGS_CLEANUP_MISSION_ENTITY);
+				cleanupManager.RegisterCandidate(entity, NGS_CleanupCategory.NGS_CLEANUP_MISSION_ENTITY);
 		}
 	}
 

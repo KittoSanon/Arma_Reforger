@@ -92,7 +92,7 @@ class NGS_CleanupManager
 			return false;
 
 		// Callers must classify the entity as safe to remove before registering it.
-		if (!m_bEnabled && category != NGS_CLEANUP_MISSION_ENTITY)
+		if (!m_bEnabled && category != NGS_CleanupCategory.NGS_CLEANUP_MISSION_ENTITY)
 			return false;
 
 		if (!entity || !IsCategoryEnabled(category))
@@ -222,7 +222,7 @@ class NGS_CleanupManager
 				continue;
 			}
 
-			if (candidate.category != NGS_CLEANUP_MISSION_ENTITY && now - candidate.registeredAtUnixTime < m_iMinimumEntityAgeSeconds)
+			if (candidate.category != NGS_CleanupCategory.NGS_CLEANUP_MISSION_ENTITY && now - candidate.registeredAtUnixTime < m_iMinimumEntityAgeSeconds)
 			{
 				m_iCandidateCursor++;
 				continue;
@@ -239,13 +239,13 @@ class NGS_CleanupManager
 	{
 		switch (category)
 		{
-			case NGS_CLEANUP_CORPSE:
+			case NGS_CleanupCategory.NGS_CLEANUP_CORPSE:
 				return m_bCleanupCorpses;
-			case NGS_CLEANUP_WRECK:
+			case NGS_CleanupCategory.NGS_CLEANUP_WRECK:
 				return m_bCleanupWrecks;
-			case NGS_CLEANUP_LOOSE_ITEM:
+			case NGS_CleanupCategory.NGS_CLEANUP_LOOSE_ITEM:
 				return m_bCleanupLooseItems;
-			case NGS_CLEANUP_MISSION_ENTITY:
+			case NGS_CleanupCategory.NGS_CLEANUP_MISSION_ENTITY:
 				return true;
 		}
 

@@ -5,7 +5,7 @@ class NGS_FOBSpawnPointComponentClass : ScriptComponentClass
 
 class NGS_FOBSpawnPointComponent : ScriptComponent
 {
-	protected int m_iSpawnSlotId = -1;
+	protected EntityID m_iSpawnSlotId;
 	protected bool m_bRegistered;
 
 	override void OnPostInit(IEntity owner)
