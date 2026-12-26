@@ -1,0 +1,18 @@
+GenericEntity : "Prefabs/Props/Core/Props_Base.et" {
+ ID "53E427FE38D106F0"
+ components {
+  RigidBody "{3CC6C53A393AAAFE}" {
+   Mass 1.0
+  }
+  MeshObject "{F95C308BFB9CE275}" {
+   Object "Assets/Props/Industrial/BarrelFuel_01/BarrelFuel_01_closed.xob"
+  }
+  NGS_SupplyPointComponent "{CE4F6909A0BFCD42}" {
+  }
+  SCR_EditableEntityComponent "{CCB0AF816FBEA41D}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{7AB23967938A1060}" {
+    Name "NGS supply and resupply point template"
+   }
+  }
+ }
+}

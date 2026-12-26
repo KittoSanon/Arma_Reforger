@@ -1,0 +1,22 @@
+GenericEntity : "Prefabs/Props/Core/Props_Base.et" {
+ ID "08B54474C459689A"
+ components {
+  RigidBody "{F05017239E0A357C}" {
+   Mass 1.0
+  }
+  MeshObject "{453BC64A5188C602}" {
+   Object "Assets/Props/Industrial/BarrelFuel_01/BarrelFuel_01_closed.xob"
+  }
+  NGS_FriendlyBaseComponent "{8660E3A1FF3C750B}" {
+   m_eBaseType NGS_BASE_FOB
+   m_bHasHelipad 1
+   m_bHasSupplyDepot 1
+   m_bHasFieldHospital 1
+  }
+  SCR_EditableEntityComponent "{53CB53E3E153FCBB}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{A8E1D1688833B44C}" {
+    Name "NGS friendly FOB template"
+   }
+  }
+ }
+}

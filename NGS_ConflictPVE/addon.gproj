@@ -3,6 +3,20 @@ GameProject {
  GUID "6AE6BE58951AB9B0"
  TITLE "NGS_ConflictPVE"
  Dependencies {
-  "58D0FB3206B6F859"
+  "58D0FB3206B6F859" "61B514B96692C049"
+ }
+ Configurations {
+  GameProjectConfig PC {
+  }
+  GameProjectConfig XBOX_ONE {
+  }
+  GameProjectConfig XBOX_SERIES {
+  }
+  GameProjectConfig PS4 {
+  }
+  GameProjectConfig PS5 {
+  }
+  GameProjectConfig HEADLESS {
+  }
  }
 }

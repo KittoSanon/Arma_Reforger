@@ -1,0 +1,22 @@
+GenericEntity : "Prefabs/Props/Core/Props_Base.et" {
+ ID "940F5182DB439246"
+ components {
+  RigidBody "{9E7315871A9C7C2E}" {
+   Mass 1.0
+  }
+  MeshObject "{DC8EA9208FC7B152}" {
+   Object "Assets/Props/Industrial/BarrelMetal_01/BarrelMetal_01.xob"
+  }
+  NGS_EnemyFobObjectiveComponent "{130413373D1C6EDA}" {
+  }
+  FactionAffiliationComponent "{883E5F56ED3BB48F}" {
+  }
+  SCR_DamageManagerComponent "{FE804A8CB69FADFD}" {
+  }
+  SCR_EditableEntityComponent "{6A6C788B601F1C17}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{6C9E2F2D829147EE}" {
+    Name "NGS enemy FOB objective template"
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+GenericEntity NGS_FriendlyMOB {
+ coords 1891.659 12.065 1827.161
+}
+GenericEntity : "{1391CE8C0E255636}Prefabs/Systems/MilitaryBase/ConflictMilitaryBase.et" {
+ components {
+  NGS_FriendlyBaseComponent "{6B325AAD1E75281F}" {
+  }
+ }
+ coords 1361.655 38 2934.284
+}
+SCR_SpawnPoint : "{5A2220DD0C16958B}Prefabs/MP/Spawning/SpawnPoint_US.et" {
+ coords 1365.356 38 2924.444
+}

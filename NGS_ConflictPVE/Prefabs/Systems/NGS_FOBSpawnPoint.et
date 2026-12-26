@@ -1,0 +1,18 @@
+GenericEntity : "Prefabs/Systems/SpawnPoints/SpawnPosition.et" {
+ ID "7D427F4F553B24F5"
+ components {
+  SCR_SpawnPoint "{8AF0CF3AD3C68F4F}" {
+   m_bAutoSpawn 0
+  }
+  MeshObject "{98DE0C4078E4373C}" {
+   Object "Assets/Props/Industrial/BarrelMetal_01/BarrelMetal_01.xob"
+  }
+  NGS_FOBSpawnPointComponent "{FEAA843AB30ED0D3}" {
+  }
+  SCR_EditableEntityComponent "{4206C48DB714B727}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{D934B5B9AA9D64EE}" {
+    Name "NGS enemy FOB spawn-slot template"
+   }
+  }
+ }
+}

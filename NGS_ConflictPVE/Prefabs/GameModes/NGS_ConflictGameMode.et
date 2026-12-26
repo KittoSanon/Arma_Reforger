@@ -1,0 +1,245 @@
+NGS_ConflictGameMode : "Prefabs/MP/Modes/GameMode_Base.et" {
+ ID "0B922EB850FBB81B"
+ components {
+  Persistence "{65B27918147B3DEC}" {
+  }
+  SCR_AdditionalGameModeSettingsComponent "{6170E11C3C452ACC}" {
+  }
+  SCR_ArsenalManagerComponent "{6120A34EB1E9BBEF}" {
+  }
+  SCR_CallsignManagerComponent "{56B6E8B2652E1419}" {
+  }
+  SCR_DataCollectorComponent "{5ADE83EE64329989}" {
+  }
+  SCR_DataCollectorBasicActionsModule "{5AE097A82ED69A98}" {
+  }
+  SCR_DataCollectorDriverModule "{5AE097BB69284302}" {
+  }
+  SCR_DataCollectorShootingModule "{5AE097BB6217A2F8}" {
+  }
+  SCR_DataCollectorHealingItemsModule "{5CECE314484120F4}" {
+  }
+  ConsumableTypeStats "{5CECE316446057A9}" {
+  }
+  ConsumableTypeStats "{5CECE31644CBD9C5}" {
+  }
+  ConsumableTypeStats "{5CECE316453FD0FC}" {
+  }
+  ConsumableTypeStats "{5CECE316451EC89B}" {
+  }
+  ConsumableTypeStats "{6A287CD09B9A51A4}" {
+  }
+  SCR_DataCollectorCrimesModule "{5D9C706AD14AF695}" {
+  }
+  SCR_DataCollectorAchievementsModule "{5DE86E4CB99B3FFB}" {
+  }
+  SCR_DestructionManagerComponent "{56B6E8B263C4FF7D}" {
+  }
+  SCR_EntityCatalogManagerComponent "{5C9AD18D91F9E87E}" {
+  }
+  SCR_EntityCatalogMultiList "{5C9AD18D9D38E99E}" {
+  }
+  SCR_EntityCatalogMultiList "{5C9AD18D9B68853E}" {
+  }
+  SCR_EntityCatalogMultiList "{61C8EED3993E46B7}" {
+  }
+  SCR_EntityCatalogMultiList "{61C8EED39E8B0DC3}" {
+  }
+  SCR_EntityCatalogMultiList "{5C9AD18D98F9181C}" {
+  }
+  SCR_EntityCatalog "{5C9EDDD29E61EF44}" {
+  }
+  SCR_GameModeHealthSettings "{5A22E11F9ACBB1DF}" {
+  }
+  SCR_GameOverScreenManagerComponent "{56DEC646298AD219}" {
+  }
+  SCR_GroupsManagerComponent "{5706EC99934496F5}" {
+  }
+  SCR_HintManagerComponent "{5702B54C6CBC9D7F}" {
+  }
+  SCR_IdentityManagerComponent "{5AEEA80681EA61AF}" {
+  }
+  SCR_MapConfigComponent "{5C669498E250A34B}" {
+  }
+  SCR_MapMarkerManagerComponent "{5D32E876D3886A72}" {
+  }
+  SCR_NametagConfigComponent "{571AA9E54FC9210D}" {
+  }
+  SCR_NightModeGameModeComponent "{5D50E84688D5A408}" {
+  }
+  SCR_NotificationSenderComponent "{56FA84B04BE7D4C0}" {
+  }
+  SCR_NotificationKillfeedTypeName "{5932B0310455E486}" {
+  }
+  SCR_NotificationKillfeedTypeName "{5932B0310491106B}" {
+  }
+  SCR_NotificationKillfeedTypeName "{5932B031048D51BD}" {
+  }
+  SCR_NotificationKillfeedreceiveTypeName "{5932B036B747E765}" {
+  }
+  SCR_NotificationKillfeedreceiveTypeName "{5932B036B7003ECC}" {
+  }
+  SCR_NotificationKillfeedreceiveTypeName "{5932B036B7D2B6CF}" {
+  }
+  SCR_NotificationKillfeedreceiveTypeName "{5932B036B6AB6528}" {
+  }
+  SCR_NotificationKillfeedreceiveTypeName "{5932B036A5A136C4}" {
+  }
+  SCR_NotificationFriendlyFireKillfeedTypeName "{620E8003E24FB839}" {
+  }
+  SCR_NotificationFriendlyFireKillfeedTypeName "{620E8003E2F5160C}" {
+  }
+  SCR_NotificationFriendlyFireKillfeedTypeName "{620E8003E2C6BBA6}" {
+  }
+  SCR_PerceivedFactionManagerComponent "{61AA7E6E0C6A76F9}" {
+  }
+  SCR_PlayerListedAdminManagerComponent "{612C8C9EC04BEFD2}" {
+  }
+  SCR_PlayersRestrictionZoneManagerComponent "{56D09BEE802CA7C5}" {
+  }
+  SCR_PossessingManagerComponent "{56E0B02F4D91C3EF}" {
+  }
+  SCR_RadialMenuItemsComponent "{5C92B03271ABD8AA}" {
+  }
+  SCR_ReconnectComponent "{5A02809D5E8ABE42}" {
+  }
+  SCR_RespawnSystemComponent "{56B2B4793051E7C9}" {
+  }
+  SCR_FreeSpawnHandlerComponent "{5CD2860C681CE021}" {
+  }
+  SCR_PossessSpawnHandlerComponent "{5CD2D12697D089D4}" {
+  }
+  SCR_SpawnPointSpawnHandlerComponent "{5CD2D126957998DF}" {
+  }
+  SCR_SpawnerAIGroupManagerComponent "{5D24928789534FCF}" {
+  }
+  SCR_SupportStationManagerComponent "{5B0AB3A852FCBF7E}" {
+  }
+  SCR_TaskFinishHistoryManagerComponent "{669E623E2A6B3FB7}" {
+  }
+  SCR_TaskManagerUIComponent "{65D26A2BD7B67AAF}" {
+  }
+  SCR_TextsTaskManagerComponent "{65D26A2BD9437584}" {
+  }
+  SCR_TextsTaskManagerEntry "{66087CBCDF4877FF}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4D6}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4D5}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4D4}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4EB}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4EA}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4E9}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4E8}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4EF}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4EE}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4ED}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4EC}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4E2}" {
+  }
+  SCR_TextsTaskManagerEntry "{66087CBCDF48700F}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4FF}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4FE}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4FD}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4FC}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4F3}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4F2}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4F1}" {
+  }
+  SCR_TextsTaskManagerEntry "{66087CBCDF4870CF}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4E0}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4E7}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4E6}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4E5}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4E4}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4FB}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4FA}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4F9}" {
+  }
+  SCR_TextsTaskManagerEntry "{66087CBCDF487092}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4CF}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4CD}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4C3}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4C2}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4C0}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4C7}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4C6}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4C5}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4C4}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4DB}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4DA}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4D9}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4D8}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4DF}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4DE}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4DD}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4DC}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4D3}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4D2}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4D1}" {
+  }
+  SCR_UIDescription "{58F09D239F4FB4D0}" {
+  }
+  SCR_VotingManagerComponent "{5650BB6B6089393A}" {
+  }
+  SCR_VotingGroupLeader "{66087CBCD4919980}" {
+  }
+  SerializerInventoryStorageManagerComponent "{6120B723C7623BA4}" {
+  }
+  RplComponent "{56B2B4793BF2E1B4}" {
+  }
+  SCR_BaseGameMode "{21240E45C3D07E39}" {
+   m_aFactions ""
+  }
+  SCR_EditableEntityComponent "{8F4D87CFBAB86626}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{8C77C6462849DDB4}" {
+    Name "NGS Conflict PVE game mode template"
+   }
+  }
+ }
+}

@@ -45,6 +45,57 @@ Arma_Reforger\
 
 `Prefabs\Zones` และ `Prefabs\Spawners` ยังมีเพียง `.gitkeep` เพื่อรักษาโฟลเดอร์ใน Git **ยังไม่มี prefab ฐานหรือจุดเกิดสำเร็จรูป**
 
+### อย่าสับสนระหว่างนามสกุลไฟล์
+
+- `.json` ใน `Configs` คือค่าตั้งของ NGS ที่ `NGS_ConfigLoader` โหลดอยู่ในปัจจุบัน ไฟล์เหล่านี้มีอยู่แล้ว แต่ไม่ได้สร้าง world, GameMode หรือ prefab ให้
+- `.conf` คือ Enfusion config object ไม่ได้แปลว่าเป็นไฟล์ภารกิจทุกกรณี การตั้งค่า Mission Header และ GameMode ต้องทำกับ resource ที่ถูกต้องผ่าน Workbench
+- `.et` คือ Entity Template หรือ prefab สำหรับ entity เช่น ฐานหรือจุดเกิดที่ต้องการนำกลับมาใช้ ปัจจุบัน addon ยังไม่มีไฟล์นี้
+- `.ct` คือ Component Template สำหรับชุด component ไม่ใช่ prefab ของ entity และไม่จำเป็นต้องมีเพียงเพราะมีสคริปต์ component
+- `.ent` คือไฟล์ world/scene สำหรับวัตถุที่วางในแผนที่ ปัจจุบัน addon ยังไม่มี world/scene ของภารกิจ
+
+MOB และ FOB ไม่ได้ต้องมีไฟล์แยกตามชื่อนี้เสมอไป: สามารถวางเป็น entity ใน world/scene (`.ent`) หรือทำเป็น prefab (`.et`) หากต้องการนำกลับมาใช้ ส่วน component ของ NGS ที่มีใน `Scripts` ยังต้องถูกเพิ่มให้ entity ที่เหมาะสมใน Workbench ด้วย ดังนั้นการเพิ่มโฟลเดอร์เปล่าหรือไฟล์ `.conf`/`.ct` ตัวอย่างไม่ได้ทำให้ภารกิจเล่นได้ และไม่ควรสร้างไฟล์ทรัพยากรด้วยการเปลี่ยนนามสกุลไฟล์เอง
+
+**สิ่งที่ยังขาดจริง:** เลือกแผนที่, สร้างและบันทึก world/scene สำหรับ NGS, ตั้ง GameMode และ Mission Header ผ่าน Workbench, วางหรือสร้าง entity/prefab สำหรับ MOB/FOB และจุดเกิด, แล้วใส่ resource ID จริงใน modpack ตามต้องการ ยังไม่มีการระบุแผนที่หรือ resource ID จึงยังสร้างทรัพยากรเหล่านี้แทนอย่างปลอดภัยไม่ได้
+
+## Prefab Template ที่พร้อมเริ่มตั้งค่า
+
+ปัจจุบันโปรเจกต์มี prefab template สำหรับส่วนประกอบหลักแล้ว:
+
+| Prefab | ใช้กับ | Component ที่ตั้งไว้ |
+|---|---|---|
+| `Prefabs\Props\NGS_FriendlyMOB.et` | ฐาน MOB ฝ่ายเรา | `NGS_FriendlyBaseComponent` แบบ MOB |
+| `Prefabs\Props\NGS_FriendlyFOB.et` | FOB ฝ่ายเรา | `NGS_FriendlyBaseComponent` แบบ FOB |
+| `Prefabs\Systems\NGS_FOBSpawnPoint.et` | จุดสุ่ม FOB ศัตรูใน world | `NGS_FOBSpawnPointComponent` |
+| `Prefabs\Props\NGS_EnemyFOB.et` | objective FOB ศัตรู | `NGS_EnemyFobObjectiveComponent`, faction และ damage components |
+| `Prefabs\Props\NGS_SupplyPoint.et` | จุดเติมเสบียง | `NGS_SupplyPointComponent` |
+| `Prefabs\GameModes\NGS_ConflictGameMode.et` | template GameMode | root class `NGS_ConflictGameMode` + vanilla GameMode inheritance |
+
+Prefab เหล่านี้ไม่ได้เลือกแผนที่หรือสร้าง world/mission โดยอัตโนมัติ แต่ลดขั้นตอนที่จำเป็นลงโดยให้ค่าจำเป็นและโมเดลเริ่มต้นตั้งไว้แล้ว
+
+### วิธีเริ่มภารกิจจาก template
+
+1. เปิด `NGS_ConflictPVE.addon.gproj` หรือไฟล์ `.gproj` ของ addon ใน Workbench
+2. เปิด Script Editor แล้ว Reload/Validate Scripts ให้ผ่าน
+3. เปิด World Editor บนแผนที่ต้นทาง เช่น `worlds/Eden/Eden.ent`
+4. สร้าง sub-scene หรือ layer สำหรับ NGS ห้ามบันทึกทับ world เดิมของเกม
+5. วาง `NGS_ConflictGameMode.et` เป็น entity หลักของ scene
+6. วาง `NGS_FriendlyMOB.et` และ `NGS_FriendlyFOB.et` จำนวนที่ต้องการ
+7. วาง `NGS_FOBSpawnPoint.et` อย่างน้อยหนึ่งจุดสำหรับ loop FOB ศัตรู
+8. วาง `NGS_SupplyPoint.et` ใกล้ base หรือจุดที่ต้องการเติมเสบียง
+9. เลือก world/scene แล้วสร้าง Mission Header จากเมนูหรือ plugin ของ Workbench รุ่นที่ใช้
+10. เพิ่ม resource ID ของ prefab ที่สร้างสำเร็จลง `Configs/modpacks/vanilla.json`
+11. แบ่งหรือดาวน์โหลด build และทดสอบจากเซิร์ฟเวอร์จริง
+
+### Checklist ก่อนทดสอบในเกม
+
+- [ ] Script compilation ไม่มี error
+- [ ] `NGS_ConflictGameMode.et` เปิดได้และไม่สูญเสีย root/parent inheritance
+- [ ] MOB มี airfield และ FOB มี helipad, supply depot และ field hospital
+- [ ] จุด `NGS_FOBSpawnPoint.et` อยู่บนพื้นที่ผ่านได้อย่างน้อยหนึ่งจุด
+- [ ] `enemyFob` ใน modpack มี resource ID ที่ Workbench ตรวจพบจริง
+- [ ] Mission Header ชี้ไป world/scene และ GameMode template ที่ถูกต้อง
+- [ ] ทดสอบบน localhost ก่อน; จากนั้นทดสอบผู้เล่นหลายคนและเซิร์ฟเวอร์ต่ำ
+
 ## ลำดับการทำงาน
 
 1. เปิด addon และตรวจสคริปต์
